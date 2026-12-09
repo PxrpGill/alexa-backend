@@ -10,7 +10,7 @@ PROD = $(COMPOSE) -f docker/prod/docker-compose.yml
 PROD_ENV = set -a; . docker/prod/.env.prod; set +a;
 
 .PHONY: dev-up dev-down dev-logs dev-shell dev-test dev-test-app dev-migrate dev-check \
-        prod-up prod-down prod-logs prod-migrate
+        prod-up prod-down prod-logs prod-migrate prod-import-blog
 
 # --- Dev ---
 
@@ -52,3 +52,8 @@ prod-logs:
 
 prod-migrate:
 	$(PROD_ENV) $(PROD) exec -T web python manage.py migrate --noinput
+
+# Залить статьи блога с сайта клиники (идемпотентно, картинки не качает).
+# Идёт изнутри web-контейнера, поэтому серверу нужен исходящий интернет.
+prod-import-blog:
+	$(PROD_ENV) $(PROD) exec -T web python manage.py import_blog_from_site
