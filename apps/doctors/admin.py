@@ -33,8 +33,15 @@ class AboutDoctorTabAdminForm(StackedInline):
 
 @admin.register(Doctor)
 class DoctorAdmin(ModelAdmin):
+    ordering_field = "order"
+    hide_ordering_field = True
     inlines = [
         AboutDoctorTabAdminForm,
         AboutDoctorTabContentAdminForm,
         DoctorAccreditationAdminForm,
     ]
+
+    def get_queryset(self, request):
+        # Явный порядок для changelist: drag-n-drop Unfold пересчитывает order
+        # по видимому списку, поэтому сортировка должна совпадать с Meta.ordering.
+        return super().get_queryset(request).order_by("order", "full_name", "id")

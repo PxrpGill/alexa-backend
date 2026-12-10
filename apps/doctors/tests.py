@@ -185,6 +185,24 @@ class DoctorPageFilterTest(TestCase):
         )
 
 
+class DoctorOrderingTest(TestCase):
+    """Список /api/v1/doctors отдаётся в порядке drag-n-drop из админки."""
+
+    def setUp(self):
+        self.client = Client()
+
+    def test_list_follows_order_field(self):
+        second = Doctor.objects.create(full_name='Борисов Борис Борисович', order=1)
+        first = Doctor.objects.create(full_name='Абрамов Абрам Абрамович', order=2)
+
+        payload = self.client.get('/api/v1/doctors').json()
+
+        self.assertEqual(
+            [item['fullname'] for item in payload],
+            [second.full_name, first.full_name],
+        )
+
+
 class AboutDoctorTabSlugTest(TestCase):
     """tabKey на фронтенде — это slug раздела, он генерируется из заголовка."""
 
