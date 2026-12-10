@@ -4,6 +4,7 @@ from django.db import models
 from django_ckeditor_5.fields import CKEditor5Field
 from apps.common.mixins import ImageVariantsMixin
 from apps.common.slugs import SLUG_BASE_MAX_LENGTH
+from apps.branch.models import PagesModel
 from django.utils.text import slugify
 from django.db.models import Q
 from pytils.translit import slugify as t_slugify
@@ -45,6 +46,14 @@ class Promotion(ImageVariantsMixin, models.Model):
         default=0, db_index=True, verbose_name="Порядок"
     )
     is_active = models.BooleanField(default=True, verbose_name="Активна")
+
+    pages = models.ManyToManyField(
+        PagesModel,
+        verbose_name="Привязка к страницам сайта",
+        related_name="promotions",
+        null=True,
+        blank=True,
+    )
 
     IMAGE_VARIANT_FIELDS = ["banner", "banner_mobile"]
 

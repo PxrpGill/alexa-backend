@@ -6,6 +6,7 @@ from django.urls import resolve
 from django.utils import timezone
 
 from apps.promotions.models import Promotion, PromotionRequestFormModel
+from apps.branch.models import PagesModel
 
 
 @override_settings(MAX_NOTIFICATIONS_ENABLED=True, SITE_URL="https://alexa.ru")
@@ -171,6 +172,60 @@ class PromotionDetailAPITest(PromotionsBaseTestCase):
                 "description": "Заполните форму",
                 "button_text": "Отправить",
             },
+        )
+
+
+class PromotionPageFilterTest(TestCase):
+    """?page_slug фильтрует список акций по привязанной странице сайта."""
+
+    def setUp(self):
+        self.client = Client()
+        self.today = timezone.localdate()
+        self.home = PagesModel.objects.create(name="Главная")
+        self.children = PagesModel.objects.create(name="Детская стоматология")
+        self.on_home = Promotion.objects.create(
+            title="Акция на главной", starts_at=self.today
+        )
+        self.on_children = Promotion.objects.create(
+            title="Акция на детской", starts_at=self.today
+        )
+        self.on_both = Promotion.objects.create(
+            title="Акция везде", starts_at=self.today
+        )
+        self.on_home.pages.add(self.home)
+        self.on_children.pages.add(self.children)
+        self.on_both.pages.add(self.home, self.children)
+
+    def _slugs(self, query):
+        response = self.client.get(f"/api/v1/promotions?{query}")
+        self.assertEqual(response.status_code, 200)
+        return [item["slug"] for item in response.json()]
+
+    def test_filters_by_page_slug(self):
+        self.assertCountEqual(
+            self._slugs(f"page_slug={self.children.slug}"),
+            [self.on_children.slug, self.on_both.slug],
+        )
+
+    def test_promotion_may_belong_to_several_pages(self):
+        self.assertCountEqual(
+            self._slugs(f"page_slug={self.home.slug}"),
+            [self.on_home.slug, self.on_both.slug],
+        )
+
+    def test_without_page_slug_returns_all(self):
+        self.assertEqual(len(self._slugs("")), 3)
+
+    def test_unknown_page_slug_gives_empty_list(self):
+        self.assertEqual(self._slugs("page_slug=net-takoy-stranitsyi"), [])
+
+    def test_inactive_promotion_is_hidden(self):
+        self.on_children.is_active = False
+        self.on_children.save()
+
+        self.assertEqual(
+            self._slugs(f"page_slug={self.children.slug}"),
+            [self.on_both.slug],
         )
 
 
