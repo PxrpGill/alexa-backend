@@ -168,6 +168,9 @@ class Doctor(ImageVariantsMixin, models.Model):
         verbose_name="Фото (мобильная версия)",
     )
     is_active = models.BooleanField(default=True, verbose_name="Активен на сайте")
+    order = models.PositiveIntegerField(
+        default=0, db_index=True, verbose_name="Порядок"
+    )
 
     pages = models.ManyToManyField(
         PagesModel,
@@ -182,7 +185,9 @@ class Doctor(ImageVariantsMixin, models.Model):
     class Meta:
         verbose_name = "Сотрудник"
         verbose_name_plural = "Сотрудники"
-        ordering = ["full_name"]
+        # Порядок задаётся drag-n-drop в админке; при равных значениях —
+        # по алфавиту, как раньше.
+        ordering = ["order", "full_name", "id"]
 
     def __str__(self):
         return f"{self.full_name}"
