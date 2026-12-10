@@ -5,7 +5,7 @@ from apps.common.mixins import ImageVariantsMixin
 
 class BlogCategory(models.Model):
     name = models.CharField(max_length=255, verbose_name='Название')
-    slug = models.SlugField(unique=True, verbose_name='Slug')
+    slug = models.SlugField(max_length=255, unique=True, verbose_name='Slug')
 
     class Meta:
         verbose_name = 'Категория блога'
@@ -21,7 +21,7 @@ class BlogPost(ImageVariantsMixin, models.Model):
         PUBLISHED = 'published', 'Опубликовано'
 
     title = models.CharField(max_length=500, verbose_name='Заголовок')
-    slug = models.SlugField(unique=True, verbose_name='Slug')
+    slug = models.SlugField(max_length=255, unique=True, verbose_name='Slug')
     category = models.ForeignKey(
         BlogCategory, on_delete=models.PROTECT,
         related_name='posts', verbose_name='Категория',

@@ -99,6 +99,7 @@ never sent to the chat (protected personal data) — only an "attached / none" m
   (slug, links, image subtrees, phones, email, `status`, `type`, story media keys) — add new service keys there. `openapi.json`
   bypasses the renderer. Models store the editor's original text.
 - Blog list endpoint uses custom pagination: query params `page`, `perPage`, `allPages`; response is `PaginatedBlogPostSchema` (`items` + `pagination`), not a plain list.
+- Blog posts can be seeded from the clinic site with `manage.py import_blog_from_site` (`apps/blog/management/commands/`, parsing in `apps/blog/parsing.py`): Tilda feed (`feeduid=125035401261`) for metadata + each post page for the body, no images. Idempotent (match by slug, `update_or_create`), attaches all posts to the «Блог» category, supports `--limit`/`--dry-run`/`--delay`. Source slugs reach 75 chars, so `BlogPost.slug`/`BlogCategory.slug` are `max_length=255`.
 - Promotions date filtering uses `timezone.localdate()`; `ends_at__isnull=True` means "ongoing".
   The list order is the admin drag-n-drop order (`Promotion.order` + Unfold `ordering_field`),
   with `["order", "-starts_at", "id"]` as the tie-break.
