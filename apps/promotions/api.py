@@ -23,9 +23,14 @@ def active_promotions():
 
 
 @router.get("", response=list[PromotionSchema])
-def list_promotions(request):
-    """Активные акции на сегодняшнюю дату."""
-    return active_promotions()
+def list_promotions(request, page_slug: str | None = None):
+    """Активные акции на сегодняшнюю дату. `page_slug` фильтрует по странице сайта."""
+    promotions = active_promotions()
+
+    if page_slug:
+        promotions = promotions.filter(pages__slug=page_slug)
+
+    return promotions
 
 
 @router.post(
