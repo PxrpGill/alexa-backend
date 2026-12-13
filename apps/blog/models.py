@@ -47,7 +47,7 @@ class BlogPost(ImageVariantsMixin, models.Model):
     class Meta:
         verbose_name = 'Статья'
         verbose_name_plural = 'Статьи'
-        ordering = ['-published_at']
+        ordering = ['-published_at', '-id']
 
     def __str__(self):
         return self.title
