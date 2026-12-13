@@ -106,6 +106,24 @@ class BlogPaginationTest(TestCase):
         self.assertEqual(len(data['items']), 5)
         self.assertEqual(data['pagination']['totalPages'], 1)
 
+    def test_pagination_is_stable_with_equal_published_at(self):
+        """Одинаковый published_at не должен приводить к дублям/пропускам."""
+        BlogPost.objects.all().delete()
+        category = BlogCategory.objects.get(slug='news')
+        same_date = timezone.now()
+        for i in range(6):
+            BlogPost.objects.create(
+                title=f'Пост {i}', slug=f'dup-{i}', category=category,
+                description='Анонс', content='<p>Текст</p>',
+                status=BlogPost.Status.PUBLISHED, published_at=same_date,
+            )
+        seen = []
+        for page in (1, 2, 3):
+            data = self.client.get(f'/api/v1/blog?perPage=2&page={page}').json()
+            seen.extend(item['slug'] for item in data['items'])
+        self.assertEqual(len(seen), 6)
+        self.assertEqual(len(set(seen)), 6)
+
 
 class BlogPostPictureFormatAPITest(TestCase):
     @classmethod
