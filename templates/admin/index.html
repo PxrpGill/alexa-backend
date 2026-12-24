@@ -1,0 +1,53 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | {{ site_title }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <script defer src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+    <main class="dashboard">
+        <h1>Обзор клиники</h1>
+        {% include "admin/dashboard/filters.html" %}
+        {% if app_list %}
+            <details class="dashboard-admin-apps">
+                <summary>Все разделы администрирования</summary>
+                {% include "unfold/helpers/app_list_default.html" %}
+            </details>
+        {% endif %}
+        {% if dashboard %}
+            {% if dashboard.has_statistics %}
+                {% if dashboard.leads %}
+                    {% include "admin/dashboard/leads.html" with leads=dashboard.leads %}
+                {% endif %}
+                {% include "admin/dashboard/attention.html" %}
+                {% if dashboard.marketing or dashboard.show_promotion_rating %}
+                    {% include "admin/dashboard/marketing.html" with marketing=dashboard.marketing %}
+                {% endif %}
+                {% if dashboard.leads %}
+                    {% include "admin/dashboard/recent_leads.html" with rows=dashboard.leads.recent %}
+                {% endif %}
+                {% if dashboard.content %}
+                    {% include "admin/dashboard/content.html" %}
+                {% endif %}
+                {% if dashboard.recruitment %}
+                    {% include "admin/dashboard/recruitment.html" with hr=dashboard.recruitment %}
+                {% endif %}
+            {% else %}
+                <p class="dashboard-note">Показатели появятся после выдачи прав на просмотр соответствующих разделов.</p>
+            {% endif %}
+        {% endif %}
+    </main>
+{% endblock %}

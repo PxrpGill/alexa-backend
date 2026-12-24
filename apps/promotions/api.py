@@ -1,8 +1,7 @@
 from ninja import Router
-from django.utils import timezone
-from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from .models import Promotion, PromotionRequests
+from .selectors import active_promotions
 from .schemas import PromotionSchema, PromotionDetailSchema, PromotionRequestSchema
 from ..common.throttling import throttle_lead_form
 from ..common.schemas.default_schemas import (
@@ -11,15 +10,6 @@ from ..common.schemas.default_schemas import (
 )
 
 router = Router(tags=["Акции"])
-
-
-def active_promotions():
-    """Акции, активные на сегодняшнюю дату (ends_at=None — бессрочная)."""
-    today = timezone.localdate()
-    return Promotion.objects.filter(
-        is_active=True,
-        starts_at__lte=today,
-    ).filter(Q(ends_at__isnull=True) | Q(ends_at__gte=today))
 
 
 @router.get("", response=list[PromotionSchema])

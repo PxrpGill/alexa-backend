@@ -1,0 +1,101 @@
+.dashboard {
+    --dashboard-border: var(--color-base-200, #e2e8f0);
+    --dashboard-surface: var(--color-base-50, #f8fafc);
+    --dashboard-muted: var(--color-base-600, #475569);
+    --dashboard-accent: var(--color-primary-700, #6d28d9);
+    --dashboard-focus: var(--color-primary-600, #7c3aed);
+    display: grid;
+    gap: 1.5rem;
+    padding-block: .75rem 2rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.dark .dashboard {
+    --dashboard-border: var(--color-base-700, #334155);
+    --dashboard-surface: var(--color-base-800, #1e293b);
+    --dashboard-muted: var(--color-base-300, #cbd5e1);
+    --dashboard-accent: var(--color-primary-300, #c4b5fd);
+    --dashboard-focus: var(--color-primary-400, #a78bfa);
+}
+
+.dashboard h1 { font-size: 1.75rem; font-weight: 650; }
+.dashboard h2 { font-size: 1.25rem; font-weight: 650; }
+.dashboard h3 { font-size: 1rem; font-weight: 650; }
+.dashboard section { display: grid; gap: .75rem; min-width: 0; }
+
+.dashboard-card {
+    display: grid;
+    align-content: start;
+    gap: .75rem;
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--dashboard-border);
+    border-radius: .75rem;
+}
+
+.dashboard-grid, .dashboard-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: .75rem;
+    min-width: 0;
+}
+
+.dashboard-kpis { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+.dashboard-kpi { background: var(--dashboard-surface); gap: .35rem; }
+.dashboard-kpi strong { font-size: 1.75rem; line-height: 1.3; }
+.dashboard-kpi summary, .dashboard-admin-apps summary { cursor: pointer; color: var(--dashboard-accent); }
+.dashboard-kpi li { margin-block: .35rem; }
+.dashboard-note { color: var(--dashboard-muted); font-size: .875rem; }
+
+.dashboard a { color: var(--dashboard-accent); text-decoration: underline; text-underline-offset: .15em; }
+.dashboard :is(a, button, input, select, summary):focus-visible {
+    outline: 2px solid var(--dashboard-focus);
+    outline-offset: 3px;
+}
+
+.dashboard-filter-fields { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .75rem; }
+.dashboard-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; min-width: 0; }
+.dashboard-field:nth-last-of-type(1) { flex: 0 1 19rem; }
+.dashboard-filters :is(input, select, button) {
+    max-width: 100%;
+    min-width: 0;
+    min-height: 2.5rem;
+    padding: .4rem .7rem;
+    border: 1px solid var(--dashboard-border);
+    border-radius: .5rem;
+    background: var(--dashboard-surface);
+    color: inherit;
+    font: inherit;
+}
+.dashboard-filters button {
+    background: var(--color-primary-700, #6d28d9);
+    border-color: transparent;
+    color: white;
+    cursor: pointer;
+}
+.dashboard-filter-fields > :is(button, a) { margin-top: 1.5rem; }
+.dashboard-filter-fields > a { align-self: flex-start; padding-block: .55rem; }
+.dashboard [hidden] { display: none; }
+.dark .dashboard input[type=date] { color-scheme: dark; }
+
+.dashboard-comparison dl { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.dashboard-comparison dd { font-weight: 650; }
+.dashboard-metrics > div, .dashboard-content-period { display: flex; justify-content: space-between; gap: 1rem; }
+.dashboard-metrics > div + div, .dashboard-content-period { border-top: 1px solid var(--dashboard-border); }
+.dashboard-metrics > div, .dashboard-content-period { padding-block: .5rem; }
+.dashboard-metrics dd { font-weight: 600; white-space: nowrap; }
+
+.dashboard-chart { height: var(--chart-height); min-width: 0; position: relative; }
+.dashboard-scroll { overflow-x: auto; }
+.dashboard table { width: 100%; text-align: left; }
+.dashboard :is(th, td) { padding: .5rem .75rem; border-bottom: 1px solid var(--dashboard-border); }
+.dashboard th { font-weight: 600; white-space: nowrap; background: var(--dashboard-surface); }
+.dashboard tbody tr:last-child td { border-bottom: 0; }
+.dashboard time { white-space: nowrap; }
+.dashboard-path { min-width: 9rem; overflow-wrap: anywhere; }
+
+@media (max-width: 36rem) {
+    .dashboard-filter-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dashboard-field:not([data-custom-date]) { grid-column: 1 / -1; }
+    .dashboard-filter-fields > :is(button, a) { margin-top: 0; justify-self: start; }
+}

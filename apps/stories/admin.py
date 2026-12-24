@@ -1,6 +1,7 @@
 from django.contrib import admin, messages
 from django.db import transaction
 from django.db.models import Count
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html
 
@@ -12,6 +13,7 @@ from .models import (
     StoryItem,
     enqueue_media_processing,
 )
+from .selectors import stale_processing
 
 _STATUS_COLORS = {
     StoryItem.ProcessingStatus.PENDING: "#6c757d",
@@ -151,3 +153,50 @@ class StoryGroupAdmin(ModelAdmin):
         self.message_user(
             request, f"Кадров поставлено в обработку: {len(pks)}", messages.SUCCESS
         )
+
+
+class StaleStoryItemFilter(admin.SimpleListFilter):
+    title = "Время обработки"
+    parameter_name = "dashboard_stale"
+
+    def lookups(self, request, model_admin):
+        return [("yes", "Обработка зависла")]
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.filter(stale_processing(timezone.now()))
+        return queryset
+
+
+@admin.register(StoryItem)
+class StoryItemAdmin(ModelAdmin):
+    """Диагностика кадров. Редактирование доступно в группе сторисов."""
+
+    list_display = ["id", "type", "processing_status", "processing_started_at"]
+    list_filter = ["processing_status", StaleStoryItemFilter]
+    fields = ["type", "processing_status", "processing_started_at", "processing_error", "story_group"]
+    readonly_fields = fields
+
+    @admin.display(description="Группа сторисов")
+    def story_group(self, obj):
+        url = reverse("admin:stories_storygroup_change", args=[obj.group_id])
+        return format_html('<a href="{}">Открыть группу №{}</a>', url, obj.group_id)
+
+    def get_fields(self, request, obj=None):
+        fields = super().get_fields(request, obj)
+        group_admin = self.admin_site.get_model_admin(StoryGroup)
+        if not group_admin.has_view_or_change_permission(request):
+            return [field for field in fields if field != "story_group"]
+        return fields
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_view_permission(self, request, obj=None):
+        return super().has_view_permission(request, obj) or request.user.has_perm("stories.change_storyitem")
+
+    def has_delete_permission(self, request, obj=None):
+        return False

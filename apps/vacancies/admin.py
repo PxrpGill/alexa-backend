@@ -105,7 +105,7 @@ class VacancyAdmin(ModelAdmin):
 class ApplicationAdmin(ModelAdmin):
     list_display = ["created_at", "vacancy", "name", "phone", "status", "resume_link"]
     list_editable = ["status"]
-    list_filter = ["status", "vacancy", "created_at"]
+    list_filter = ["status", "vacancy", "vacancy__branch", "created_at"]
     search_fields = ["name", "phone"]
     date_hierarchy = "created_at"
     ordering = ["-created_at"]

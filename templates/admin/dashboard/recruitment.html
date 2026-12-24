@@ -1,0 +1,56 @@
+<section aria-labelledby="dashboard-hr">
+    <h2 id="dashboard-hr">Вакансии и отклики</h2>
+    <div class="dashboard-grid">
+        {% if hr.vacancies %}
+            <div class="dashboard-card">
+                <h3>Текущее состояние вакансий</h3>
+                {% include "admin/dashboard/metric_list.html" with metrics=hr.vacancies %}
+            </div>
+        {% endif %}
+        {% if hr.applications %}
+            <div class="dashboard-card">
+                <h3>Отклики за период</h3>
+                {% include "admin/dashboard/metric_list.html" with metrics=hr.applications %}
+                {% if dashboard.branch %}
+                    <p class="dashboard-note">Филиал определяется по вакансии. Общие отклики доступны при выборе всех филиалов.</p>
+                {% else %}
+                    <p class="dashboard-content-period"><a href="{{ hr.general.url }}">Общие отклики</a> <strong>{{ hr.general.count|floatformat:"0g" }}</strong></p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+    {% if hr.applications %}
+        <div class="dashboard-card">
+            <h3>Динамика откликов</h3>
+            {% if hr.total %}
+                {% include "admin/dashboard/chart.html" with data=hr.timeline chart_id="hr-timeline" chart_label="Поступление откликов на вакансии" %}
+            {% else %}<p class="dashboard-note">За выбранный период откликов нет.</p>{% endif %}
+        </div>
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <h3>Отклики по филиалам</h3>
+                {% if hr.branches %}
+                    {% include "admin/dashboard/chart.html" with data=hr.branch_chart chart_id="hr-branches" chart_label="Распределение откликов по филиалам" %}
+                    {% include "admin/dashboard/metric_list.html" with metrics=hr.branches %}
+                {% else %}<p class="dashboard-note">За выбранный период откликов нет.</p>{% endif %}
+            </div>
+            {% if hr.show_rating %}
+                <div class="dashboard-card">
+                    <h3>Вакансии по числу откликов</h3>
+                    {% if hr.rating %}
+                        <div class="dashboard-scroll">
+                            <table>
+                                <thead><tr><th scope="col">Вакансия</th><th scope="col">Отклики</th></tr></thead>
+                                <tbody>
+                                    {% for row in hr.rating %}
+                                        <tr><td><a href="{{ row.url }}">{{ row.label }}</a></td><td><a href="{{ row.applications_url }}">{{ row.count|floatformat:"0g" }}</a></td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}<p class="dashboard-note">За выбранный период откликов на конкретные вакансии нет.</p>{% endif %}
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>

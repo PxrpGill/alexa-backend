@@ -24,16 +24,18 @@ class AdminSmokeTest(TestCase):
         self.client.force_login(User.objects.get(username="admin"))
 
     def test_model_admin_pages_render(self):
-        urls = ["/admin/"]
+        urls = [("/admin/", 200)]
         for model in admin.site._registry:
             opts = model._meta
-            urls.append(f"/admin/{opts.app_label}/{opts.model_name}/")
-            urls.append(f"/admin/{opts.app_label}/{opts.model_name}/add/")
+            url = f"/admin/{opts.app_label}/{opts.model_name}/"
+            urls.append((url, 200))
+            add_status = 403 if opts.label_lower == "stories.storyitem" else 200
+            urls.append((f"{url}add/", add_status))
 
-        for url in urls:
+        for url, status in urls:
             with self.subTest(url=url):
                 response = self.client.get(url)
-                self.assertEqual(response.status_code, 200, url)
+                self.assertEqual(response.status_code, status, url)
 
     def test_login_page_renders(self):
         self.client.logout()
