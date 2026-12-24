@@ -1,8 +1,9 @@
-from django.db.models import Prefetch, Q
+from django.db.models import Prefetch
 from django.utils import timezone
 from ninja import Router
 
-from .models import StoryGroup, StoryItem
+from .models import StoryItem
+from .selectors import visible_story_groups
 from .schemas import StoriesSchema
 
 router = Router(tags=["Сторисы"])
@@ -15,12 +16,7 @@ def list_stories(request):
     ready_items = StoryItem.objects.filter(
         processing_status=StoryItem.ProcessingStatus.READY
     )
-    groups = (
-        StoryGroup.objects.filter(is_published=True)
-        .filter(Q(publish_from__isnull=True) | Q(publish_from__lte=now))
-        .filter(Q(publish_to__isnull=True) | Q(publish_to__gte=now))
-        .filter(items__processing_status=StoryItem.ProcessingStatus.READY)
-        .distinct()
-        .prefetch_related(Prefetch("items", queryset=ready_items))
+    groups = visible_story_groups(now, ready_items).prefetch_related(
+        Prefetch("items", queryset=ready_items)
     )
     return {"groups": list(groups)}

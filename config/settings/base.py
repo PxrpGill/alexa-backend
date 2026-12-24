@@ -38,6 +38,7 @@ THIRD_PARTY_APPS = [
 
 LOCAL_APPS = [
     "apps.common",
+    "apps.dashboard",
     "apps.users",
     "apps.doctors",
     "apps.blog",
@@ -259,6 +260,7 @@ for _editor_config in CKEDITOR_5_CONFIGS.values():
 CKEDITOR_5_FILE_STORAGE = "django.core.files.storage.FileSystemStorage"
 
 UNFOLD = {
+    "DASHBOARD_CALLBACK": "apps.dashboard.views.dashboard_callback",
     "SITE_TITLE": "Алекса Администрация",
     "SITE_HEADER": "Стоматология Алекса",
     "SITE_SUBHEADER": "Панель управления",
@@ -273,6 +275,15 @@ UNFOLD = {
         "command_search": False,
         "show_all_applications": False,
         "navigation": [
+            {
+                "items": [
+                    {
+                        "title": "Обзор",
+                        "icon": "dashboard",
+                        "link": reverse_lazy("admin:index"),
+                    },
+                ],
+            },
             {
                 "title": "Пользователи",
                 "separator": True,

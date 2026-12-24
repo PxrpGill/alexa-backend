@@ -1,0 +1,23 @@
+<form method="get" class="dashboard-card dashboard-filters" aria-label="Фильтры статистики">
+    {{ dashboard_form.non_field_errors }}
+    <div class="dashboard-filter-fields">
+        {% for field in dashboard_form %}
+            <div class="dashboard-field"{% if field.name == "start" or field.name == "end" %} data-custom-date{% endif %}>
+                {{ field.label_tag }}
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        <button type="submit">Применить</button>
+        <a href="{% url 'admin:index' %}">Сбросить</a>
+    </div>
+    {% if dashboard %}
+        <p class="dashboard-note">
+            {{ dashboard.dates.start|date:"d.m.Y" }} — {{ dashboard.dates.end|date:"d.m.Y" }} · московское время
+            {% if dashboard.branch %}· {{ dashboard.branch.name }}{% endif %}
+        </p>
+        {% if dashboard.promotions_excluded %}
+            <p class="dashboard-note">Итоги по филиалу учитывают заявки с прямой привязкой к нему. У заявок на акции поле филиала отсутствует.</p>
+        {% endif %}
+    {% endif %}
+</form>

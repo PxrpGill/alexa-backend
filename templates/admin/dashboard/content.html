@@ -1,0 +1,18 @@
+<section aria-labelledby="dashboard-content">
+    <h2 id="dashboard-content">Состояние контента</h2>
+    <p class="dashboard-note">Текущее состояние по всему сайту. Период применяется к публикациям блога.</p>
+    <div class="dashboard-grid">
+        {% for section in dashboard.content %}
+            <div class="dashboard-card">
+                <h3>{{ section.title }}</h3>
+                {% include "admin/dashboard/metric_list.html" with metrics=section.metrics %}
+                {% if section.period_metric %}
+                    <p class="dashboard-content-period">
+                        <a href="{{ section.period_metric.url }}">{{ section.period_metric.label }}</a>
+                        <strong>{{ section.period_metric.count|floatformat:"0g" }}</strong>
+                    </p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</section>

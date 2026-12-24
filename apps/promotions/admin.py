@@ -1,9 +1,11 @@
 from django.contrib import admin
+from django.utils import timezone
 from unfold.admin import ModelAdmin, StackedInline
 from django.forms.formsets import DELETION_FIELD_NAME, ORDERING_FIELD_NAME
 from django.forms.models import BaseInlineFormSet
 
 from .content import has_content
+from .selectors import ending_promotions
 from .models import (
     Promotion,
     PromotionRequests,
@@ -45,13 +47,26 @@ class PromotionRequestFormAdminModel(StackedInline):
     model = PromotionRequestFormModel
     extra = 1
 
+class EndingPromotionFilter(admin.SimpleListFilter):
+    title = "Завершение акции"
+    parameter_name = "dashboard_ending"
+
+    def lookups(self, request, model_admin):
+        return [("yes", "В ближайшие 7 дней")]
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.filter(pk__in=ending_promotions(timezone.localdate()).order_by())
+        return queryset
+
+
 @admin.register(Promotion)
 class PromotionAdmin(ModelAdmin):
     ordering_field = "order"
     hide_ordering_field = True
     list_display = ["title", "starts_at", "ends_at", "is_active"]
     list_editable = ["is_active"]
-    list_filter = ["is_active"]
+    list_filter = ["is_active", EndingPromotionFilter]
     search_fields = ["title"]
     inlines = [PromotionRequestFormAdminModel]
 
@@ -68,7 +83,10 @@ class PromotionRequestAdmin(ModelAdmin):
         "patient_phone",
         "promotion",
         "status",
+        "created_at",
         "is_ad_agreement",
         "is_privacy_agreement",
     ]
+    list_filter = ["status", "promotion"]
     search_fields = ["patient_name", "patient_phone"]
+    date_hierarchy = "created_at"

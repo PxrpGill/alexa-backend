@@ -1,0 +1,4 @@
+<div class="dashboard-chart" data-chart="{{ chart_id }}" style="--chart-height: {{ data.height|default:280 }}px">
+    <canvas role="img" aria-label="{{ chart_label }}">{{ chart_label }}</canvas>
+</div>
+{{ data|json_script:chart_id }}

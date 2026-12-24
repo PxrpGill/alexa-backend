@@ -1,0 +1,11 @@
+<section aria-labelledby="dashboard-attention">
+    <h2 id="dashboard-attention">Требуют внимания</h2>
+    <div class="dashboard-card">
+        <p class="dashboard-note">Актуальные задачи за всё время. Филиал учитывается для заявок пациентов и откликов с привязкой к вакансии.</p>
+        {% if dashboard.alerts %}
+            {% include "admin/dashboard/metric_list.html" with metrics=dashboard.alerts %}
+        {% else %}
+            <p>Открытых проблем в доступных разделах нет.</p>
+        {% endif %}
+    </div>
+</section>

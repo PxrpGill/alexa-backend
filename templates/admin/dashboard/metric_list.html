@@ -1,0 +1,8 @@
+<dl class="dashboard-metrics">
+    {% for item in metrics %}
+        <div>
+            <dt>{% if item.url %}<a href="{{ item.url }}">{{ item.label }}</a>{% else %}{{ item.label }}{% endif %}</dt>
+            <dd>{{ item.count|floatformat:"0g" }}</dd>
+        </div>
+    {% endfor %}
+</dl>
