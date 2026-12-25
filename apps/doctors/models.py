@@ -171,6 +171,24 @@ class Doctor(ImageVariantsMixin, models.Model):
     order = models.PositiveIntegerField(
         default=0, db_index=True, verbose_name="Порядок"
     )
+    work_monday = models.CharField(
+        max_length=32, blank=True, verbose_name="График: понедельник"
+    )
+    work_tuesday = models.CharField(
+        max_length=32, blank=True, verbose_name="График: вторник"
+    )
+    work_wednesday = models.CharField(
+        max_length=32, blank=True, verbose_name="График: среда"
+    )
+    work_thursday = models.CharField(
+        max_length=32, blank=True, verbose_name="График: четверг"
+    )
+    work_friday = models.CharField(
+        max_length=32, blank=True, verbose_name="График: пятница"
+    )
+    work_saturday = models.CharField(
+        max_length=32, blank=True, verbose_name="График: суббота"
+    )
 
     pages = models.ManyToManyField(
         PagesModel,

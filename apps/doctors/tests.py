@@ -61,6 +61,10 @@ class DoctorApiTest(TestCase):
 
         about = payload['aboutEmployee']
         self.assertEqual(
+            about['workSchedule'],
+            dict.fromkeys(('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday')),
+        )
+        self.assertEqual(
             about['tabs'],
             [
                 {'tabKey': 'education', 'tabTitle': 'Образование'},
@@ -117,6 +121,30 @@ class DoctorApiTest(TestCase):
             self.client.get(f'/api/v1/doctors/{self.doctor.pk}').status_code, 404
         )
         self.assertEqual(self.client.get('/api/v1/doctors').json(), [])
+
+    def test_schedule_is_returned_even_without_tabs(self):
+        self.doctor.doctor_informations.all().delete()
+        self.doctor.work_monday = '09:00–18:00'
+        self.doctor.work_tuesday = '09:00–18:00'
+        self.doctor.work_thursday = '09:00–18:00'
+        self.doctor.save()
+
+        expected = {
+            'tabs': [],
+            'content': {},
+            'workSchedule': {
+                'monday': '09:00–18:00',
+                'tuesday': '09:00–18:00',
+                'wednesday': None,
+                'thursday': '09:00–18:00',
+                'friday': None,
+                'saturday': None,
+            },
+        }
+        detail = self.client.get(f'/api/v1/doctors/{self.doctor.pk}').json()
+        listing = self.client.get('/api/v1/doctors').json()
+        self.assertEqual(detail['aboutEmployee'], expected)
+        self.assertEqual(listing[0]['aboutEmployee'], expected)
 
     def test_detail_returns_requested_doctor(self):
         other = Doctor.objects.create(full_name='Петров Пётр Петрович')

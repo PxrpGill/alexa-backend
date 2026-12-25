@@ -199,7 +199,7 @@ TYPOGRAPH_SKIP_KEYS = frozenset({
     'icon', 'image', 'photo', 'banner', 'poster', 'previewPoster',
     'original', 'webp', 'avif', 'preview', 'source', 'posterSrc',
     'phone', 'patient_phone', 'email', 'resume', 'file',
-    'status', 'type',
+    'status', 'type', 'workSchedule',
 })
 
 _HTML_TAG_RE = re.compile(r'<[a-zA-Z/!]')
