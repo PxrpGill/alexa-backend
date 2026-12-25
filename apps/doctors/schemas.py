@@ -2,6 +2,7 @@ from typing import Optional
 from uuid import UUID
 
 from ninja import Schema
+from pydantic import field_serializer
 
 from apps.common.schemas.default_schemas import (
     PictureFormatSchema,
@@ -25,9 +26,24 @@ class AboutDoctorTabContentSchema(Schema):
     content: list[AboutDoctorContentItemSchema] = []
 
 
+class DoctorWorkScheduleSchema(Schema):
+    monday: str | None
+    tuesday: str | None
+    wednesday: str | None
+    thursday: str | None
+    friday: str | None
+    saturday: str | None
+
+
 class AboutDoctorSchema(Schema):
     tabs: list[AboutDoctorTabSchema] = []
     content: dict[str, AboutDoctorTabContentSchema] = {}
+    workSchedule: DoctorWorkScheduleSchema
+
+    @field_serializer("workSchedule")
+    def serialize_work_schedule(self, schedule):
+        # У обоих эндпоинтов exclude_none=True, но выходные должны быть null.
+        return schedule.model_dump(exclude_none=False)
 
 
 def build_tab_key(tab):
@@ -36,12 +52,20 @@ def build_tab_key(tab):
 
 
 def build_about_employee(doctor):
-    """Собирает «О сотруднике» в форму контракта: tabs + content по tabKey.
+    """Собирает расписание и разделы «О сотруднике» по tabKey.
 
     Разделы без пунктов не отдаются — фронтенд строит навигацию по tabs
     и ищет данные по тому же ключу в content. Возвращает None, если
-    разделов нет совсем, чтобы не отдавать пустой блок.
+    нет ни заполненных разделов, ни расписания.
     """
+    work_schedule = {
+        "monday": doctor.work_monday or None,
+        "tuesday": doctor.work_tuesday or None,
+        "wednesday": doctor.work_wednesday or None,
+        "thursday": doctor.work_thursday or None,
+        "friday": doctor.work_friday or None,
+        "saturday": doctor.work_saturday or None,
+    }
     tabs = []
     content = {}
 
@@ -61,10 +85,10 @@ def build_about_employee(doctor):
         tabs.append({"tabKey": key, "tabTitle": tab.title})
         content[key] = {"title": tab.title, "content": items}
 
-    if not tabs:
+    if not tabs and not any(work_schedule.values()):
         return None
 
-    return {"tabs": tabs, "content": content}
+    return {"tabs": tabs, "content": content, "workSchedule": work_schedule}
 
 
 class DoctorSchema(Schema):
