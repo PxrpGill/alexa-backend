@@ -13,17 +13,18 @@ class LeadContextSource(models.TextChoices):
 
 class LeadContextMixin(models.Model):
     context_title = models.CharField(
-        max_length=255, blank=True, default="", verbose_name="Предмет обращения"
+        max_length=255, blank=True, default="", db_default="", verbose_name="Предмет обращения"
     )
     context_source = models.CharField(
         max_length=50,
         choices=LeadContextSource.choices,
         blank=True,
         default="",
+        db_default="",
         verbose_name="Источник обращения",
     )
     context_entity_id = models.CharField(
-        max_length=255, blank=True, default="", verbose_name="Идентификатор объекта"
+        max_length=255, blank=True, default="", db_default="", verbose_name="Идентификатор объекта"
     )
 
     class Meta:

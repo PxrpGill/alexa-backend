@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.db import connection
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -15,6 +16,25 @@ LEADS = (
     (Consultation, "consultation", "Запись на&nbsp;консультацию создана"),
     (DMS, "dms", "Запись дмс создана"),
 )
+
+
+class LeadContextDatabaseTest(TestCase):
+    def test_legacy_insert_uses_database_defaults(self):
+        branch = BranchModel.objects.create(name="Ландышевая")
+        for model, _, _ in LEADS:
+            with self.subTest(model=model), connection.cursor() as cursor:
+                table = connection.ops.quote_name(model._meta.db_table)
+                cursor.execute(
+                    f"""
+                    INSERT INTO {table}
+                        (patient_name, patient_phone, branch_id, page_url, status,
+                         created_at, is_ad_agreement, is_privacy_agreement)
+                    VALUES (%s, %s, %s, %s, %s, CURRENT_TIMESTAMP, %s, %s)
+                    RETURNING context_title, context_source, context_entity_id
+                    """,
+                    ["Иван Иванов", "+79991234567", branch.pk, "/", "new", False, True],
+                )
+                self.assertEqual(cursor.fetchone(), ("", "", ""))
 
 
 @override_settings(MAX_NOTIFICATIONS_ENABLED=True)
