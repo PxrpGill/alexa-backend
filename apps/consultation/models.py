@@ -2,9 +2,10 @@ from django.db import models
 from django.core.exceptions import ValidationError
 
 from apps.branch.models import BranchModel
+from apps.common.models.lead_context import LeadContextMixin
 
 
-class Consultation(models.Model):
+class Consultation(LeadContextMixin):
     class Status(models.TextChoices):
         NEW = "new", "Новая"
         IN_PROGRESS = "in_progress", "В обработке"

@@ -2,6 +2,18 @@
 
 from django.conf import settings
 
+from apps.common.schemas.lead_context import LeadContextSchema
+
+
+def build_lead_context(context: LeadContextSchema | None) -> dict[str, str]:
+    if context is None:
+        context = LeadContextSchema()
+    return {
+        "context_title": context.title,
+        "context_source": context.source,
+        "context_entity_id": context.entity_id,
+    }
+
 
 def build_page_url(request, page_url) -> str:
     """Абсолютная ссылка на страницу сайта, с которой пришла заявка.

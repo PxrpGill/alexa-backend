@@ -6,10 +6,10 @@
         {% if rows %}
             <div class="dashboard-scroll">
                 <table>
-                    <thead><tr><th scope="col">Тип заявки</th><th scope="col">Филиал</th><th scope="col">Статус</th><th scope="col">Дата и время (МСК)</th><th scope="col">Запись</th></tr></thead>
+                    <thead><tr><th scope="col">Тип заявки</th><th scope="col">Предмет обращения</th><th scope="col">Филиал</th><th scope="col">Статус</th><th scope="col">Дата и время (МСК)</th><th scope="col">Запись</th></tr></thead>
                     <tbody>
                         {% for row in rows %}
-                            <tr><td>{{ row.label }}</td><td>{{ row.branch }}</td><td>{{ row.status }}</td><td><time datetime="{{ row.created_at|date:'c' }}">{{ row.created_at|date:"d.m.Y H:i" }}</time></td><td><a href="{{ row.url }}">Открыть</a></td></tr>
+                            <tr><td>{{ row.label }}</td><td>{{ row.subject|default:"—" }}</td><td>{{ row.branch }}</td><td>{{ row.status }}</td><td><time datetime="{{ row.created_at|date:'c' }}">{{ row.created_at|date:"d.m.Y H:i" }}</time></td><td><a href="{{ row.url }}">Открыть</a></td></tr>
                         {% endfor %}
                     </tbody>
                 </table>

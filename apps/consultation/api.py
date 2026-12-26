@@ -5,7 +5,7 @@ from apps.branch.models import BranchModel
 
 from .models import Consultation
 from .schemas import ConsultationCreateSchema
-from ..common.leads import build_page_url
+from ..common.leads import build_lead_context, build_page_url
 from ..common.throttling import throttle_lead_form
 from ..common.schemas.default_schemas import (
     SuccessResponseMessageSchema,
@@ -42,6 +42,7 @@ def create_appointment(request, payload: ConsultationCreateSchema):
             branch=branch,
             is_ad_agreement=payload.is_ad_agreement,
             is_privacy_agreement=payload.is_privacy_agreement,
+            **build_lead_context(payload.context),
         )
 
         return 201, {"message": "Запись на консультацию создана"}
