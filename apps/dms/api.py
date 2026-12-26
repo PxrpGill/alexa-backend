@@ -5,7 +5,7 @@ from apps.branch.models import BranchModel
 
 from .models import DMS
 from .schemas import DMSCreateSchema
-from ..common.leads import build_page_url
+from ..common.leads import build_lead_context, build_page_url
 from ..common.throttling import throttle_lead_form
 from ..common.schemas.default_schemas import (
     SuccessResponseMessageSchema,
@@ -41,6 +41,7 @@ def create_appointment(request, payload: DMSCreateSchema):
         branch=branch,
         is_ad_agreement=payload.is_ad_agreement,
         is_privacy_agreement=payload.is_privacy_agreement,
+        **build_lead_context(payload.context),
     )
 
     return 201, {"message": "Запись дмс создана"}

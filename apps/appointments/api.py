@@ -6,7 +6,7 @@ from apps.branch.models import BranchModel
 
 from .models import Appointment
 from .schemas import AppointmentCreateSchema
-from ..common.leads import build_page_url
+from ..common.leads import build_lead_context, build_page_url
 from ..common.throttling import throttle_lead_form
 from ..common.schemas.default_schemas import (
     SuccessResponseMessageSchema,
@@ -43,6 +43,7 @@ def create_appointment(request: HttpRequest, payload: AppointmentCreateSchema):
             page_url=build_page_url(request, payload.page_url),
             is_ad_agreement=payload.is_ad_agreement,
             is_privacy_agreement=payload.is_privacy_agreement,
+            **build_lead_context(payload.context),
         )
 
         return 201, {"message": "Запись на прием создана"}

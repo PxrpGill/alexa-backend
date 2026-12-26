@@ -1,5 +1,6 @@
 from datetime import date, datetime, timedelta, timezone
 
+from django.template.loader import render_to_string
 from django.test import TestCase
 
 from apps.appointments.models import Appointment
@@ -29,7 +30,10 @@ class LeadStatisticsTest(TestCase):
         promo = Promotion.objects.create(title="Акция", starts_at=cls.dates.start)
         create_lead(Appointment, datetime(2026, 3, 6, 20, 59, tzinfo=timezone.utc), branch=cls.first)
         create_lead(Appointment, datetime(2026, 3, 6, 21, tzinfo=timezone.utc), branch=cls.first)
-        create_lead(Consultation, cls.now - timedelta(hours=25), branch=cls.first, status="in_progress")
+        create_lead(
+            Consultation, cls.now - timedelta(hours=25), branch=cls.first,
+            status="in_progress", context_title="Элайнеры Spark",
+        )
         create_lead(DMS, cls.now, branch=cls.second, status="done")
         create_lead(PromotionRequests, cls.now, promotion=promo, status="done")
         create_lead(Appointment, cls.now, branch=None)
@@ -56,6 +60,21 @@ class LeadStatisticsTest(TestCase):
         self.assertEqual([row["created_at"] for row in stats["recent"]],
                          sorted((row["created_at"] for row in stats["recent"]), reverse=True))
         self.assertNotIn("+79998887766", str(stats))
+
+    def test_recent_lead_subjects(self):
+        stats = lead_statistics(self.sources(), self.dates, None, Timeline(self.dates))
+        subjects = {row["label"]: row["subject"] for row in stats["recent"]}
+        self.assertEqual(subjects, {
+            "Запись на приём": "",
+            "Консультация": "Элайнеры Spark",
+            "ДМС": "",
+            "Заявка на акцию": "Акция",
+        })
+        rendered = render_to_string("admin/dashboard/recent_leads.html", {"rows": stats["recent"]})
+        self.assertIn("<th scope=\"col\">Предмет обращения</th>", rendered)
+        self.assertIn("<td>Элайнеры Spark</td>", rendered)
+        self.assertIn("<td>Акция</td>", rendered)
+        self.assertIn("<td>—</td>", rendered)
 
     def test_branch_and_hourly_buckets(self):
         date_range = DateRange(self.dates.end, self.dates.end)

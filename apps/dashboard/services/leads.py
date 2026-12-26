@@ -60,12 +60,14 @@ def lead_sources(querysets):
 
 
 def _recent_rows(source, queryset):
-    fields = ("pk", "status", "created_at")
+    subject_field = "promotion__title" if source.model is PromotionRequests else "context_title"
+    fields = ("pk", "status", "created_at", subject_field)
     if source.has_branch:
         fields += ("branch__name",)
     for row in queryset.order_by("-created_at", "-pk").values(*fields)[:10]:
         yield {
             "label": source.label,
+            "subject": row[subject_field],
             "branch": row.get("branch__name") or UNASSIGNED,
             "status": dict(source.model.Status.choices).get(row["status"], "—"),
             "created_at": row["created_at"],

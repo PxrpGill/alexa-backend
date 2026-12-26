@@ -9,6 +9,8 @@ class AppointmentAdmin(ModelAdmin):
         "patient_name",
         "patient_phone",
         "branch",
+        "context_title",
+        "context_source",
         "status",
         "page_url",
         "created_at",
@@ -16,7 +18,13 @@ class AppointmentAdmin(ModelAdmin):
         "is_privacy_agreement",
     ]
     list_editable = ["status"]
-    list_filter = ["status", "branch"]
-    search_fields = ["patient_name", "patient_phone"]
-    readonly_fields = ["created_at", "page_url"]
+    list_filter = ["status", "branch", "context_source"]
+    search_fields = ["patient_name", "patient_phone", "context_title"]
+    readonly_fields = [
+        "created_at",
+        "page_url",
+        "context_title",
+        "context_source",
+        "context_entity_id",
+    ]
     date_hierarchy = "created_at"

@@ -1,9 +1,10 @@
 from django.db import models
 
 from apps.branch.models import BranchModel
+from apps.common.models.lead_context import LeadContextMixin
 
 
-class DMS(models.Model):
+class DMS(LeadContextMixin):
     class Status(models.TextChoices):
         NEW = "new", "Новая"
         IN_PROGRESS = "in_progress", "В обработке"

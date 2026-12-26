@@ -19,6 +19,8 @@ def on_dms_created(sender, instance, created, **kwargs):
             ("Имя", instance.patient_name),
             ("Телефон", instance.patient_phone),
             ("Филиал", instance.branch.name if instance.branch else None),
+            ("Предмет обращения", instance.context_title),
+            ("Источник", instance.get_context_source_display()),
             ("Страница", instance.page_url),
             (
                 "Создана",
