@@ -147,3 +147,11 @@ never sent to the chat (protected personal data) — only an "attached / none" m
   saves still enqueue (P3 follow-up); recovery remains a save or explicit Celery task.
 - Content API uses Prefetch(to_attr) lists; do not filter/order related managers inside
   serialization. Contract and editor instructions: `docs/service-pages.md`.
+
+- Service-tab icons use TabIconField (FileField subtype): PNG/WebP only, <=1 MiB,
+  <=1024x1024, single frame, Pillow verification and synchronous pixel re-encoding
+  before public storage. DTO stays an optional URL. Never raw-save these uploads.
+  The dedicated /media/pages/services/icons/ handler hides legacy paths and serves
+  verified normalized bytes; production Nginx must proxy this catalog to Django.
+  Deploy both changes together; audit_service_tab_icons --dry-run is read-only.
+  See docs/service-pages.md for mandatory pre-deploy audit/backup/cache checks.

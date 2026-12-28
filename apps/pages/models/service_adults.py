@@ -1,8 +1,9 @@
 from django.core.exceptions import ValidationError
-from django.core.validators import FileExtensionValidator
 from django.db import models
 
 from apps.common.content import has_content
+from apps.common.fields import TabIconField
+from apps.common.validators import TAB_ICON_NORMALIZED_ROOT, validate_tab_icon
 from apps.common.models.service_content import ServiceText, ServicePicture, ServiceButton, validate_content_html
 from .service_content import ServicePageContent, ServiceSection, ServiceItem
 
@@ -69,10 +70,22 @@ class ServiceInfoTabs(ServiceText, ServiceSection):
 class ServiceTab(ServiceItem):
     key = models.SlugField('Стабильный ключ', max_length=30)
     label = models.CharField('Название вкладки', max_length=255, validators=[validate_content_html])
-    icon = models.FileField('Иконка', upload_to='pages/services/icons/', blank=True, validators=[FileExtensionValidator(['svg', 'png', 'webp'])])
+    icon = TabIconField('Иконка', upload_to=TAB_ICON_NORMALIZED_ROOT, blank=True, validators=[validate_tab_icon], help_text='PNG/WebP до 1 МиБ и 1024×1024, без анимации. Старую неподтверждённую иконку замените или очистите: она скрыта из API.')
 
     class Meta(ServiceItem.Meta):
         abstract = True
+
+    @classmethod
+    def from_db(cls, db, field_names, values):
+        instance = super().from_db(db, field_names, values)
+        instance._stored_icon_name = instance.__dict__.get('icon')
+        return instance
+
+    def save(self, *args, **kwargs):
+        result = super().save(*args, **kwargs)
+        if self.icon and self.icon._committed:
+            self._stored_icon_name = self.icon.name
+        return result
 
     @property
     def allowed_sections(self):

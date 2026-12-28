@@ -91,6 +91,12 @@ server {
         alias /app/media/vacancies/resumes/;
     }
 
+    # Только иконки вкладок: старые пути закрыты Django, новые выдаются после
+    # проверки/нормализации. ^~ исключает обход через общий media alias.
+    location ^~ /media/pages/services/icons/ {
+        include /etc/nginx/conf.d/proxy_to_web.inc;
+    }
+
     location /media/ {
         alias /app/media/;
         add_header X-Content-Type-Options nosniff always;

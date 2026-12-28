@@ -44,7 +44,10 @@ class ServicePageContent(models.Model):
             hero = getattr(self, self.definition.required_sections[0], None)
             if not hero or not hero.is_active or not has_content(hero.title) or not hero.poster:
                 raise ValidationError('Для публикации заполните заголовок и изображение активного первого экрана.')
-            validate_descendants(self)
+            try:
+                validate_descendants(self)
+            except ValidationError as error:
+                raise ValidationError('Проверьте вложенный контент: ' + '; '.join(error.messages)) from error
 
     def save(self, *args, **kwargs):
         self.full_clean()

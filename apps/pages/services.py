@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404
 from apps.common.content import has_content
 from apps.common.schemas.default_schemas import build_picture_format
 from apps.pages import models
+from apps.pages.icon_media import tab_icon_url
 from apps.pages.registry import SERVICE_PAGES, SECTION_MODELS
 from apps.pages.schemas.services import normalize_content
 
@@ -126,7 +127,7 @@ def info_tabs_payload(section):
                 if value:
                     data[relation] = value
         if data:
-            tabs.append({'key': tab.key, 'label': tab.label, 'icon': tab.icon.url if tab.icon else None, **data})
+            tabs.append({'key': tab.key, 'label': tab.label, 'icon': tab_icon_url(tab.icon), **data})
     if tabs:
         return {**text(section), 'additional_tabs_title': section.additional_tabs_title, 'tabs': tabs}
 
@@ -161,7 +162,7 @@ def treatment_tabs_payload(section):
                 if value:
                     data[relation] = value
         if data:
-            tabs.append({'key': tab.key, 'label': tab.label, 'icon': tab.icon.url if tab.icon else None, **data})
+            tabs.append({'key': tab.key, 'label': tab.label, 'icon': tab_icon_url(tab.icon), **data})
     if tabs:
         return {**text(section), 'additional_tabs_title': section.additional_tabs_title,
             'left_mockup': build_picture_format(section.left_mockup, section.left_mockup_mobile),

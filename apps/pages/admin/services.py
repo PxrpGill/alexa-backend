@@ -8,6 +8,7 @@ from unfold.admin import ModelAdmin, StackedInline
 from apps.branch.models import PagesModel
 from apps.pages import models
 from apps.pages.registry import PAGE_META_MODELS, SERVICE_PAGES
+from apps.pages.icon_media import tab_icon_url
 
 
 class AudienceFilter(admin.SimpleListFilter):
@@ -303,7 +304,16 @@ class ServiceInfoTabAdmin(ModelAdmin):
     inlines = [TabStickyInline, TabDiagnosticsInline, WhatIncludesInline, ElinersInline]
 
     def get_readonly_fields(self, request, obj=None):
-        return ['section', 'key'] if obj else []
+        return ['section', 'key', 'icon_preview'] if obj else ['icon_preview']
+
+    @admin.display(description='Превью иконки')
+    def icon_preview(self, obj):
+        if not obj or not obj.icon:
+            return 'Иконка не задана.'
+        url = tab_icon_url(obj.icon)
+        if not url:
+            return 'Иконка не подтверждена или недоступна: замените PNG/WebP или очистите поле.'
+        return format_html('<img src="{}" width="48" height="48" alt="Иконка вкладки">', url)
 
     def get_inlines(self, request, obj=None):
         if not obj:
