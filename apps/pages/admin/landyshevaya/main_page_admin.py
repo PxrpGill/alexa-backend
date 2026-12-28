@@ -188,6 +188,4 @@ class LandyshevayaMainPageAdmin(SingletonModelAdmin):
     ]
 
     def get_fieldsets(self, request, obj=None):
-        # У самой страницы нет редактируемых полей — не показываем пустой
-        # таб «Основная информация», оставляем только инлайны.
-        return []
+        return super().get_fieldsets(request, obj)

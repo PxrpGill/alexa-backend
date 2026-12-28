@@ -1,3 +1,5 @@
+from apps.common.models.seo import SeoModel
+from apps.common.mixins import ImageVariantsMixin
 from django.db import models
 
 from apps.common.models import SingletonModel
@@ -19,7 +21,9 @@ from apps.common.models.cta_section import AbstractCtaSectionModel
 from apps.common.models.curators_section import AbstractCuratorsSectionModel
 
 
-class LandyshevayaMainPageModel(SingletonModel):
+class LandyshevayaMainPageModel(ImageVariantsMixin, SingletonModel, SeoModel):
+    IMAGE_VARIANT_FIELDS = ["og_image"]
+
     """Главная страница филиала Ландышевая (ровно одна запись)"""
 
     class Meta(SingletonModel.Meta):

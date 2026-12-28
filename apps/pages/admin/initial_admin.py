@@ -1,3 +1,4 @@
+from apps.common.seo import SEO_FIELDSET
 from django.contrib import admin
 
 from unfold.admin import ModelAdmin
@@ -18,6 +19,8 @@ class SingletonAddPermissionMixin:
 
 
 class SingletonModelAdmin(SingletonAddPermissionMixin, ModelAdmin):
+    fieldsets = (SEO_FIELDSET,)
+
     """Модель-одиночка в Unfold-админке.
 
     Unfold умеет один уровень вложенных инлайнов (инлайн внутри инлайна);

@@ -1,3 +1,4 @@
+from apps.common.models.seo import SeoModel
 from django.db import models
 from django_ckeditor_5.fields import CKEditor5Field
 from apps.common.mixins import ImageVariantsMixin
@@ -15,7 +16,7 @@ class BlogCategory(models.Model):
         return self.name
 
 
-class BlogPost(ImageVariantsMixin, models.Model):
+class BlogPost(ImageVariantsMixin, SeoModel):
     class Status(models.TextChoices):
         DRAFT = 'draft', 'Черновик'
         PUBLISHED = 'published', 'Опубликовано'
@@ -42,7 +43,7 @@ class BlogPost(ImageVariantsMixin, models.Model):
     published_at = models.DateTimeField(null=True, blank=True, verbose_name='Дата публикации')
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Создано')
 
-    IMAGE_VARIANT_FIELDS = ['preview_poster', 'preview_poster_mobile', 'poster', 'poster_mobile']
+    IMAGE_VARIANT_FIELDS = ['og_image', 'preview_poster', 'preview_poster_mobile', 'poster', 'poster_mobile']
 
     class Meta:
         verbose_name = 'Статья'
