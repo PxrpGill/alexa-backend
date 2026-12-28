@@ -1,0 +1,219 @@
+from django.contrib import admin, messages
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.urls import reverse
+from django.utils.html import format_html
+from unfold.admin import ModelAdmin, StackedInline
+
+from apps.branch.models import PagesModel
+from apps.pages import models
+from apps.pages.registry import PAGE_META_MODELS, SERVICE_PAGES
+
+
+class AudienceFilter(admin.SimpleListFilter):
+    title = 'Аудитория'
+    parameter_name = 'audience'
+
+    def lookups(self, request, model_admin):
+        return [('adult', 'Взрослые'), ('pediatric', 'Дети')]
+
+    def queryset(self, request, queryset):
+        if self.value() in {'adult', 'pediatric'}:
+            slugs = [entry.relation_slug for (_, key), entry in SERVICE_PAGES.items() if key.startswith(self.value() + '-')]
+            return queryset.filter(page__slug__in=slugs)
+        return queryset
+
+
+class BranchFilter(admin.SimpleListFilter):
+    title = 'Филиал'
+    parameter_name = 'branch'
+
+    def lookups(self, request, model_admin):
+        return [('landyshevaya', 'Ландышевая')]
+
+    def queryset(self, request, queryset):
+        if self.value():
+            slugs = [entry.relation_slug for (branch, _), entry in SERVICE_PAGES.items() if branch == self.value()]
+            return queryset.filter(page__slug__in=slugs)
+        return queryset
+
+
+class PosterPreviewMixin:
+    readonly_fields = ['poster_preview']
+
+    @admin.display(description='Превью')
+    def poster_preview(self, obj):
+        poster = getattr(obj, 'poster', None) or getattr(obj, 'before_poster', None)
+        if poster:
+            return format_html('<img src="{}" style="max-height:100px" alt="Превью изображения">', poster.url)
+        return '—'
+
+
+class QuadroCardInline(StackedInline):
+    model = models.ServiceQuadroCard
+    extra = 0
+    ordering_field = 'position'
+
+
+class StickyCardInline(StackedInline):
+    model = models.ServiceStickyCard
+    extra = 0
+    ordering_field = 'position'
+
+
+class DiagnosticCardInline(PosterPreviewMixin, StackedInline):
+    model = models.ServiceDiagnosticCard
+    extra = 0
+    ordering_field = 'position'
+
+
+class BeforeAfterPairInline(PosterPreviewMixin, StackedInline):
+    model = models.ServiceBeforeAfterPair
+    extra = 0
+    ordering_field = 'position'
+
+
+class QuadroInline(PosterPreviewMixin, StackedInline):
+    model = models.ServiceQuadro
+    extra = 0
+    max_num = 1
+    inlines = [QuadroCardInline]
+
+    def has_delete_permission(self, request, obj=None):
+        return not (obj and obj.is_published) and super().has_delete_permission(request, obj)
+
+
+class StickyInline(PosterPreviewMixin, StackedInline):
+    model = models.ServiceSticky
+    extra = 0
+    max_num = 1
+    inlines = [StickyCardInline]
+
+
+class DiagnosticsInline(StackedInline):
+    model = models.ServiceDiagnostics
+    extra = 0
+    max_num = 1
+    inlines = [DiagnosticCardInline]
+
+
+class BeforeAfterInline(StackedInline):
+    model = models.ServiceBeforeAfter
+    extra = 0
+    max_num = 1
+    inlines = [BeforeAfterPairInline]
+
+
+class DoctorsInline(StackedInline):
+    model = models.ServiceDoctors
+    extra = 0
+    max_num = 1
+
+
+class AppointmentInline(PosterPreviewMixin, StackedInline):
+    model = models.ServiceAppointment
+    extra = 0
+    max_num = 1
+
+
+class SliderInline(StackedInline):
+    model = models.ServiceSlider
+    extra = 0
+    ordering_field = 'position'
+    show_change_link = True
+    readonly_fields = ['gallery_link']
+
+    @admin.display(description='Изображения слайдера')
+    def gallery_link(self, obj):
+        if not obj or not obj.pk:
+            return 'Сохраните слайдер для добавления изображений.'
+        return format_html('<a href="{}">Редактировать галерею</a>', reverse('admin:pages_serviceslider_change', args=[obj.pk]))
+
+
+class SliderImageInline(PosterPreviewMixin, StackedInline):
+    model = models.ServiceSliderImage
+    extra = 0
+    ordering_field = 'position'
+
+
+@admin.register(models.ServiceSlider)
+class ServiceSliderAdmin(ModelAdmin):
+    inlines = [SliderImageInline]
+    list_display = ['content', 'key', 'position', 'is_active']
+    list_filter = ['content', 'is_active']
+    ordering = ['content', 'position', 'pk']
+
+    def get_readonly_fields(self, request, obj=None):
+        return ['content'] if obj else []
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == 'content':
+            slugs = [entry.relation_slug for entry in SERVICE_PAGES.values() if 'title_description_sliders' in entry.sections]
+            kwargs['queryset'] = models.ServicePageContent.objects.filter(page__slug__in=slugs)
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
+
+@admin.register(models.ServicePageContent)
+class ServicePageContentAdmin(ModelAdmin):
+    list_display = ['page', 'branch', 'audience', 'is_published', 'updated_at']
+    list_filter = [BranchFilter, AudienceFilter, 'is_published']
+    search_fields = ['page__name', 'page__slug']
+    readonly_fields = ['is_published', 'created_at', 'updated_at', 'seo_link']
+    actions = ['publish', 'unpublish']
+    inlines = [QuadroInline, StickyInline, DiagnosticsInline, BeforeAfterInline, DoctorsInline, AppointmentInline, SliderInline]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related('page')
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = list(super().get_readonly_fields(request, obj))
+        return fields + ['page'] if obj else fields
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == 'page':
+            kwargs['queryset'] = PagesModel.objects.filter(slug__in=[entry.relation_slug for entry in SERVICE_PAGES.values()])
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
+    def get_inlines(self, request, obj):
+        if not obj or not obj.definition:
+            return []
+        return [inline for inline in self.inlines if inline.model.section_key in obj.definition.sections]
+
+    @admin.display(description='Филиал')
+    def branch(self, obj):
+        return 'Ландышевая'
+
+    @admin.display(description='Аудитория')
+    def audience(self, obj):
+        for (_, key), definition in SERVICE_PAGES.items():
+            if definition.relation_slug == obj.page.slug:
+                return 'Дети' if key.startswith('pediatric-') else 'Взрослые'
+
+    @admin.display(description='SEO')
+    def seo_link(self, obj):
+        if not obj:
+            return 'Сначала выберите страницу.'
+        for route, definition in SERVICE_PAGES.items():
+            if definition.relation_slug == obj.page.slug:
+                model = PAGE_META_MODELS[route]
+                url = reverse(f'admin:pages_{model._meta.model_name}_changelist')
+                return format_html('<a href="{}">Редактировать метаданные</a>', url)
+
+    @admin.action(description='Опубликовать после проверки', permissions=['change'])
+    def publish(self, request, queryset):
+        for content in queryset:
+            try:
+                with transaction.atomic():
+                    content = models.ServicePageContent.objects.select_for_update().get(pk=content.pk)
+                    content.is_published = True
+                    content.save()
+            except ValidationError as error:
+                self.message_user(request, f'{content}: {"; ".join(error.messages)}', messages.ERROR)
+            else:
+                self.message_user(request, f'{content}: опубликовано.', messages.SUCCESS)
+
+    @admin.action(description='Снять с публикации', permissions=['change'])
+    def unpublish(self, request, queryset):
+        for content in queryset:
+            content.is_published = False
+            content.save()
