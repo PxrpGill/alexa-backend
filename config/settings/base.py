@@ -219,6 +219,7 @@ CKEDITOR_5_CONFIGS = {
     "blog_content": {
         "toolbar": {
             "items": [
+                "style",
                 "bold",
                 "italic",
                 "underline",
@@ -227,8 +228,17 @@ CKEDITOR_5_CONFIGS = {
                 "numberedList",
                 "|",
                 "heading",
+                "insertTable",
+                "imageUpload",
             ],
         },
+        "style": {
+            "definitions": [
+                {"name": "Призыв к действию (CTA)", "element": "p", "classes": ["cta"]},
+            ],
+        },
+        "table": {"contentToolbar": ["tableColumn", "tableRow", "mergeTableCells"]},
+        "image": {"toolbar": ["imageTextAlternative", "toggleImageCaption"]},
         "heading": {
             "options": [
                 {
@@ -531,3 +541,5 @@ UNFOLD = {
         ],
     },
 }
+
+CKEDITOR_5_UPLOAD_FILE_TYPES = ["jpg", "jpeg", "png", "webp", "avif"]

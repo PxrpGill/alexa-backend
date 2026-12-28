@@ -208,3 +208,18 @@ class BlogTypographyTest(TestCase):
     def test_api_typographs_list_items(self):
         data = self.client.get('/api/v1/blog').json()
         self.assertEqual(data['items'][0]['title'], 'Зачем устанавливают «коронку»')
+
+
+class BlogCtaTest(TestCase):
+    def test_cta_class_survives_api_rendering(self):
+        category = BlogCategory.objects.create(name='Новости', slug='cta-news')
+        post = BlogPost.objects.create(
+            title='CTA', slug='cta-test', category=category,
+            description='Анонс', content='<p class="cta">Запишитесь на приём</p>',
+            status=BlogPost.Status.PUBLISHED,
+        )
+        response = self.client.get('/api/v1/blog/cta-test')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('<p class="cta">', response.json()['content'])
+        post.refresh_from_db()
+        self.assertEqual(post.content, '<p class="cta">Запишитесь на приём</p>')

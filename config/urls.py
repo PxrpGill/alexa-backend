@@ -3,10 +3,11 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from config.api import api
+from apps.common.editor import upload_image
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/v1/', api.urls),
-    path('ckeditor5/', include('django_ckeditor_5.urls')),
+    path('ckeditor5/image_upload/', upload_image, name='ck_editor_5_upload_file'),
     path('staff/vacancies/', include('apps.vacancies.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

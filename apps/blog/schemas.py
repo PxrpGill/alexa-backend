@@ -39,6 +39,11 @@ class BlogPostListSchema(Schema):
 class BlogPostDetailSchema(BlogPostListSchema):
     content: str
 
+    @staticmethod
+    def resolve_content(obj):
+        from apps.common.editor import picture_content
+        return picture_content(obj.content)
+
 
 class PaginationSchema(Schema):
     page: int
