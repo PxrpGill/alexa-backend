@@ -106,6 +106,66 @@ class AppointmentSchema(TextSchema):
     poster: PictureFormatSchema | None = None
 
 
+class CertificatesHeaderSchema(Schema):
+    title: str | None = None
+    card: CtaSchema | None = None
+
+
+class CertificatesSchema(Schema):
+    section_header: CertificatesHeaderSchema | None = None
+    certificate_cards: list[PictureFormatSchema] = []
+
+
+class ImplantSchema(Schema):
+    name: str | None = None
+    manufacturer: str | None = None
+    guarantee: str | None = None
+    rate_of_engraftment: str | None = None
+    immediate_implantation: str | None = None
+    bone_grafting: str | None = None
+    aesthetics: str | None = None
+    option_full_prosthetic_restoration: str | None = None
+    unique_features: str | None = None
+
+
+class ImplantsSchema(Schema):
+    section_header: TextSchema | None = None
+    implants: list[ImplantSchema] = []
+
+
+class IncludesSchema(TextSchema):
+    cards: list[TextSchema] = []
+
+
+class ElinerSchema(Schema):
+    name: str | None = None
+    country: str | None = None
+    delivery_time: str | None = None
+    steps_time: str | None = None
+    wearing_comfort: str | None = None
+    special_cases: str | None = None
+
+
+class ElinersSchema(Schema):
+    section_header: TextSchema | None = None
+    eliners: list[ElinerSchema] = []
+
+
+class InfoTabSchema(Schema):
+    key: str
+    label: str
+    icon: str | None = None
+    sticky_title: StickySchema | None = None
+    diagnostics: DiagnosticsSchema | None = None
+    what_includes: IncludesSchema | None = None
+    eliners: ElinersSchema | None = None
+
+
+class InfoTabsSchema(TextSchema):
+    additional_tabs_title: str | None = None
+    tabs: list[InfoTabSchema]
+
+
 class ServicePageSchema(Schema):
     schema_version: Literal[1] = 1
     branch: str
@@ -117,6 +177,10 @@ class ServicePageSchema(Schema):
     before_after_section: BeforeAfterSchema | None = None
     doctors_section: CtaSchema | None = None
     appointment_section: AppointmentSchema | None = None
+
+    certificates_section: CertificatesSchema | None = None
+    implant_table_section: ImplantsSchema | None = None
+    info_tabs_section: InfoTabsSchema | None = None
 
     @model_serializer(mode='wrap')
     def omit_empty(self, handler):

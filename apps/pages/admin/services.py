@@ -80,7 +80,7 @@ class QuadroInline(PosterPreviewMixin, StackedInline):
     inlines = [QuadroCardInline]
 
     def has_delete_permission(self, request, obj=None):
-        return not (obj and obj.is_published) and super().has_delete_permission(request, obj)
+        return not (obj and isinstance(obj, models.ServicePageContent) and obj.is_published) and super().has_delete_permission(request, obj)
 
 
 class StickyInline(PosterPreviewMixin, StackedInline):
@@ -217,3 +217,106 @@ class ServicePageContentAdmin(ModelAdmin):
         for content in queryset:
             content.is_published = False
             content.save()
+
+
+class CertificateInline(PosterPreviewMixin, StackedInline):
+    model = models.ServiceCertificate
+    extra = 0
+    ordering_field = 'position'
+
+
+class CertificatesInline(StackedInline):
+    model = models.ServiceCertificates
+    extra = 0
+    max_num = 1
+    inlines = [CertificateInline]
+
+
+class ImplantInline(StackedInline):
+    model = models.ServiceImplant
+    extra = 0
+    ordering_field = 'position'
+
+
+class ImplantsInline(StackedInline):
+    model = models.ServiceImplants
+    extra = 0
+    max_num = 1
+    inlines = [ImplantInline]
+
+
+class InfoTabsInline(StackedInline):
+    model = models.ServiceInfoTabs
+    extra = 0
+    max_num = 1
+    readonly_fields = ['tabs_link']
+
+    @admin.display(description='Вкладки')
+    def tabs_link(self, obj):
+        if not obj or not obj.pk:
+            return 'Сохраните секцию перед добавлением вкладок.'
+        return format_html('<a href="{}?section__id__exact={}">Открыть вкладки</a> · <a href="{}?section={}">Добавить вкладку</a>',
+            reverse('admin:pages_serviceinfotab_changelist'), obj.pk,
+            reverse('admin:pages_serviceinfotab_add'), obj.pk)
+
+
+class TabStickyInline(StickyInline):
+    fk_name = 'info_tab'
+    exclude = ['content']
+
+
+class TabDiagnosticsInline(DiagnosticsInline):
+    fk_name = 'info_tab'
+    exclude = ['content']
+
+
+class IncludesCardInline(StackedInline):
+    model = models.ServiceIncludesCard
+    extra = 0
+    ordering_field = 'position'
+
+
+class WhatIncludesInline(StackedInline):
+    model = models.ServiceWhatIncludes
+    extra = 0
+    max_num = 1
+    inlines = [IncludesCardInline]
+
+
+class ElinerInline(StackedInline):
+    model = models.ServiceEliner
+    extra = 0
+    ordering_field = 'position'
+
+
+class ElinersInline(StackedInline):
+    model = models.ServiceEliners
+    extra = 0
+    max_num = 1
+    inlines = [ElinerInline]
+
+
+@admin.register(models.ServiceInfoTab)
+class ServiceInfoTabAdmin(ModelAdmin):
+    list_display = ['label', 'section', 'key', 'position', 'is_active']
+    list_filter = ['section', 'is_active']
+    inlines = [TabStickyInline, TabDiagnosticsInline, WhatIncludesInline, ElinersInline]
+
+    def get_readonly_fields(self, request, obj=None):
+        return ['section', 'key'] if obj else []
+
+    def get_inlines(self, request, obj=None):
+        if not obj:
+            return []
+        return [inline for inline in self.inlines if inline.model.section_key in obj.allowed_sections]
+
+    def get_changeform_initial_data(self, request):
+        initial = super().get_changeform_initial_data(request)
+        if request.GET.get('section'):
+            initial['section'] = request.GET['section']
+        return initial
+
+
+ServicePageContentAdmin.inlines += [CertificatesInline, ImplantsInline, InfoTabsInline]
+StickyInline.exclude = ['info_tab']
+DiagnosticsInline.exclude = ['info_tab']

@@ -6,3 +6,8 @@ from .service_content import (
     ServiceStickyCard, ServiceDiagnosticCard, ServiceBeforeAfterPair,
     ServiceSlider, ServiceSliderImage,
 )
+from .service_adults import (
+    ServiceCertificates, ServiceCertificate, ServiceImplants, ServiceImplant,
+    ServiceInfoTabs, ServiceInfoTab, ServiceWhatIncludes, ServiceIncludesCard,
+    ServiceEliners, ServiceEliner,
+)

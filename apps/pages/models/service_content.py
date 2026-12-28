@@ -38,25 +38,13 @@ class ServicePageContent(models.Model):
         if self.pk and self.__class__.objects.filter(pk=self.pk).exclude(page_id=self.page_id).exists():
             raise ValidationError({'page': 'Нельзя переносить контент на другую страницу.'})
         if self.is_published:
-            # shortcut: опубликован только пилот, расширить после проверки этапов C/D.
-            if self.definition.view != 'adult-therapy-page':
+            from apps.pages.registry import SECTION_MODELS
+            if not set(self.definition.sections) <= SECTION_MODELS.keys():
                 raise ValidationError('Публикация этой услуги ещё не реализована.')
             hero = getattr(self, self.definition.required_sections[0], None)
             if not hero or not hero.is_active or not has_content(hero.title) or not hero.poster:
                 raise ValidationError('Для публикации заполните заголовок и изображение активного первого экрана.')
-            for relation in ('quadro_section', 'title_sticky_section', 'diagnostic_process_section', 'before_after_section', 'doctors_section', 'appointment_section'):
-                section = getattr(self, relation, None)
-                if section:
-                    section.full_clean()
-            for slider in self.sliders.all():
-                slider.full_clean()
-                for image in slider.images.all():
-                    image.full_clean()
-            for relation in ('quadro_section', 'title_sticky_section', 'diagnostic_process_section', 'before_after_section'):
-                section = getattr(self, relation, None)
-                if section:
-                    for item in section.cards.all():
-                        item.full_clean()
+            validate_descendants(self)
 
     def save(self, *args, **kwargs):
         self.full_clean()
@@ -70,18 +58,40 @@ class ServiceSection(models.Model):
     class Meta:
         abstract = True
 
+    @property
+    def owner(self):
+        if getattr(self, 'content_id', None):
+            return self.content
+        for field in ('info_tab', 'treatment_tab'):
+            if getattr(self, field + '_id', None):
+                return getattr(self, field).section.content
+
     def __str__(self):
-        return f'{self._meta.verbose_name}: {self.content}'
+        return f'{self._meta.verbose_name}: {self.owner}'
 
     def clean(self):
         super().clean()
-        if self.content_id and (not self.content.definition or self.section_key not in self.content.definition.sections):
-            raise ValidationError({'content': 'Секция запрещена для выбранной услуги.'})
-        if self.pk and type(self).objects.filter(pk=self.pk).exclude(content_id=self.content_id).exists():
-            raise ValidationError({'content': 'Нельзя переносить секцию на другую страницу.'})
-        if self.section_key == 'quadro_section' and self.content.is_published:
+        parents = [name for name in ('content', 'info_tab', 'treatment_tab') if getattr(self, name + '_id', None)]
+        if len(parents) != 1:
+            raise ValidationError('У секции должен быть ровно один владелец: страница или вкладка.')
+        parent = parents[0]
+        owner = self.owner
+        allowed = owner.definition.sections if parent == 'content' and owner.definition else getattr(self, parent).allowed_sections if parent != 'content' else ()
+        if self.section_key not in allowed:
+            raise ValidationError('Секция запрещена для выбранной страницы или вкладки.')
+        if self.pk:
+            stored = type(self).objects.filter(pk=self.pk).values(*[name + '_id' for name in ('content', 'info_tab', 'treatment_tab') if hasattr(type(self), name + '_id')]).first()
+            if stored and any(value != getattr(self, name) for name, value in stored.items()):
+                raise ValidationError('Нельзя переносить секцию к другому владельцу.')
+        if self.section_key in owner.definition.required_sections and ServicePageContent.objects.filter(pk=owner.pk, is_published=True).exists():
             if not self.is_active or not has_content(self.title) or not self.poster:
                 raise ValidationError('Опубликованной странице нужен первый экран с заголовком и изображением.')
+
+    def delete(self, *args, **kwargs):
+        owner = self.owner
+        if owner and self.section_key in owner.definition.required_sections and ServicePageContent.objects.filter(pk=owner.pk, is_published=True).exists():
+            raise ValidationError('Сначала снимите страницу с публикации.')
+        return super().delete(*args, **kwargs)
 
     def save(self, *args, **kwargs):
         self.full_clean()
@@ -102,18 +112,22 @@ class ServiceQuadro(ServiceText, ServicePicture, ServiceButton, ServiceSection):
 
 class ServiceSticky(ServiceText, ServicePicture, ServiceButton, ServiceSection):
     section_key = 'title_sticky_section'
-    content = models.OneToOneField(ServicePageContent, on_delete=models.CASCADE, related_name='title_sticky_section', verbose_name='Контент услуги')
+    content = models.OneToOneField(ServicePageContent, on_delete=models.CASCADE, related_name='title_sticky_section', verbose_name='Контент услуги', null=True, blank=True)
+    info_tab = models.OneToOneField('ServiceInfoTab', on_delete=models.CASCADE, related_name='sticky_title', verbose_name='Вкладка', null=True, blank=True)
 
     class Meta:
+        constraints = [models.CheckConstraint(condition=(models.Q(content__isnull=False, info_tab__isnull=True) | models.Q(content__isnull=True, info_tab__isnull=False)), name='servicesticky_one_owner')]
         verbose_name = 'Секция показаний'
         verbose_name_plural = 'Секции показаний'
 
 
 class ServiceDiagnostics(ServiceText, ServiceSection):
     section_key = 'diagnostic_process_section'
-    content = models.OneToOneField(ServicePageContent, on_delete=models.CASCADE, related_name='diagnostic_process_section', verbose_name='Контент услуги')
+    content = models.OneToOneField(ServicePageContent, on_delete=models.CASCADE, related_name='diagnostic_process_section', verbose_name='Контент услуги', null=True, blank=True)
+    info_tab = models.OneToOneField('ServiceInfoTab', on_delete=models.CASCADE, related_name='diagnostics', verbose_name='Вкладка', null=True, blank=True)
 
     class Meta:
+        constraints = [models.CheckConstraint(condition=(models.Q(content__isnull=False, info_tab__isnull=True) | models.Q(content__isnull=True, info_tab__isnull=False)), name='servicediagnostics_one_owner')]
         verbose_name = 'Секция диагностики'
         verbose_name_plural = 'Секции диагностики'
 
@@ -237,3 +251,15 @@ class ServiceSliderImage(ServicePicture, ServiceItem):
         super().clean()
         if not self.poster:
             raise ValidationError({'poster': 'Добавьте изображение слайдера.'})
+
+
+def validate_descendants(instance):
+    """Проверить весь типизированный граф перед публикацией, включая глубокие списки."""
+    for relation in instance._meta.get_fields():
+        if not relation.auto_created or relation.concrete or not relation.is_relation:
+            continue
+        related = getattr(instance, relation.get_accessor_name(), None)
+        children = ([] if related is None else [related]) if relation.one_to_one else related.all()
+        for child in children:
+            child.full_clean()
+            validate_descendants(child)

@@ -162,3 +162,24 @@ PAGE_META_MODELS = {
     ("landyshevaya", "adult-therapy"): page_models.LandyshevayaAdultTherapyModel,
     ("volkova", "main"): page_models.VolkovaMainPageModel,
 }
+
+
+TAB_SECTIONS = {
+    ('adult-orthodontics-page', 'braces'): ('title_sticky_section',),
+    ('adult-orthodontics-page', 'eliners'): ('title_sticky_section', 'eliners'),
+    ('treatment-in-dream', 'narkoz'): ('title_sticky_section', 'diagnostic_process_section'),
+    ('treatment-in-dream', 'sedaciya'): ('what_includes', 'diagnostic_process_section'),
+}
+
+SECTION_MODELS = {
+    'quadro_section': page_models.ServiceQuadro,
+    'title_sticky_section': page_models.ServiceSticky,
+    'diagnostic_process_section': page_models.ServiceDiagnostics,
+    'before_after_section': page_models.ServiceBeforeAfter,
+    'doctors_section': page_models.ServiceDoctors,
+    'appointment_section': page_models.ServiceAppointment,
+    'title_description_sliders': page_models.ServiceSlider,
+    'certificates_section': page_models.ServiceCertificates,
+    'implant_table_section': page_models.ServiceImplants,
+    'info_tabs_section': page_models.ServiceInfoTabs,
+}
