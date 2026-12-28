@@ -28,6 +28,14 @@ def info_tabs_queryset():
     )
 
 
+def treatment_tabs_queryset():
+    return active(models.ServiceTreatmentTab).select_related('how_it_works', 'steps', 'recommendations').prefetch_related(
+        card_prefetch(models.ServiceChip, 'how_it_works__cards'),
+        card_prefetch(models.ServiceStep, 'steps__cards'),
+        card_prefetch(models.ServiceRecommendation, 'recommendations__cards'),
+    )
+
+
 def published_service_content(branch, page):
     definition = SERVICE_PAGES.get((branch, page))
     if definition is None or not set(definition.sections) <= SECTION_MODELS.keys():
@@ -43,6 +51,8 @@ def published_service_content(branch, page):
         prefetches.append(Prefetch('sliders', queryset=sliders, to_attr='active_sliders'))
     if 'info_tabs_section' in definition.sections:
         prefetches.append(Prefetch('info_tabs_section__tabs', queryset=info_tabs_queryset(), to_attr='active_tabs'))
+    if 'treatment_tabs_section' in definition.sections:
+        prefetches.append(Prefetch('treatment_tabs_section__tabs', queryset=treatment_tabs_queryset(), to_attr='active_tabs'))
     content = get_object_or_404(
         models.ServicePageContent.objects.select_related('page', *singles).prefetch_related(*prefetches),
         page__slug=definition.relation_slug, is_published=True,
@@ -121,6 +131,43 @@ def info_tabs_payload(section):
         return {**text(section), 'additional_tabs_title': section.additional_tabs_title, 'tabs': tabs}
 
 
+def recommendations_payload(section):
+    cards = [text(card) for card in section.active_cards if useful_text(card)]
+    if useful_text(section) or section.poster or cards:
+        return {'section_header': {**text(section), 'mockup': picture(section)}, 'cards': cards}
+
+
+def how_it_works_payload(section):
+    return {'section_title': section.title, 'description': section.description,
+        'left_label': section.left_label, 'right_label': section.right_label,
+        'chips': [card.title for card in section.active_cards if has_content(card.title)]}
+
+
+def steps_payload(section):
+    steps = [{'title': card.title, 'button': button(card), 'mockup': picture(card)}
+        for card in section.active_cards if has_content(card.title) or card.poster or button(card)]
+    if has_content(section.title) or steps:
+        return {'title': section.title, 'is_triple_factoids': section.is_triple_factoids, 'steps': steps}
+
+
+def treatment_tabs_payload(section):
+    tabs = []
+    for tab in section.active_tabs:
+        data = {}
+        for relation, serializer in (('how_it_works', how_it_works_payload), ('steps', steps_payload), ('recommendations', recommendations_payload)):
+            child = getattr(tab, relation, None)
+            if child and child.is_active:
+                value = normalize_content(serializer(child))
+                if value:
+                    data[relation] = value
+        if data:
+            tabs.append({'key': tab.key, 'label': tab.label, 'icon': tab.icon.url if tab.icon else None, **data})
+    if tabs:
+        return {**text(section), 'additional_tabs_title': section.additional_tabs_title,
+            'left_mockup': build_picture_format(section.left_mockup, section.left_mockup_mobile),
+            'right_mockup': build_picture_format(section.right_mockup, section.right_mockup_mobile), 'tabs': tabs}
+
+
 def service_payload(content, branch, page):
     result = {'schema_version': 1, 'branch': branch, 'page': page}
     for relation in SERVICE_PAGES[branch, page].sections:
@@ -164,4 +211,17 @@ def service_payload(content, branch, page):
             result[relation] = comparison_payload(section, IMPLANT_FIELDS, 'implants')
         elif relation == 'info_tabs_section':
             result[relation] = info_tabs_payload(section)
+        elif relation == 'hero_section':
+            result[relation] = {**text(section), 'poster': picture(section), 'button': button(section)}
+        elif relation == 'child_what_includes_section':
+            result[relation] = {'section_header': text(section), 'cards': [{**text(card), 'poster': picture(card),
+                'card_type': card.card_type} for card in cards if useful_text(card) or card.poster]}
+        elif relation == 'recommends_for_children_section':
+            result[relation] = recommendations_payload(section)
+        elif relation == 'first_visit_section':
+            result[relation] = {'section_header': {'title': section.title, 'mockup': picture(section), 'button': button(section)},
+                'cards': [{**text(card), 'poster': picture(card), 'overlay': build_picture_format(card.overlay, card.overlay_mobile)}
+                    for card in cards if useful_text(card) or card.poster or card.overlay]}
+        elif relation == 'treatment_tabs_section':
+            result[relation] = treatment_tabs_payload(section)
     return normalize_content(result)

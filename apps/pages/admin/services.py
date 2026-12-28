@@ -320,3 +320,106 @@ class ServiceInfoTabAdmin(ModelAdmin):
 ServicePageContentAdmin.inlines += [CertificatesInline, ImplantsInline, InfoTabsInline]
 StickyInline.exclude = ['info_tab']
 DiagnosticsInline.exclude = ['info_tab']
+
+
+class HeroInline(PosterPreviewMixin, StackedInline):
+    model = models.ServiceHero
+    extra = 0
+    max_num = 1
+
+    def has_delete_permission(self, request, obj=None):
+        return not (obj and obj.is_published) and super().has_delete_permission(request, obj)
+
+
+class ChildCardInline(PosterPreviewMixin, StackedInline):
+    model = models.ServiceChildCard
+    extra = 0
+    ordering_field = 'position'
+
+
+class ChildIncludesInline(StackedInline):
+    model = models.ServiceChildIncludes
+    extra = 0
+    max_num = 1
+    inlines = [ChildCardInline]
+
+
+class RecommendationInline(StackedInline):
+    model = models.ServiceRecommendation
+    extra = 0
+    ordering_field = 'position'
+
+
+class RecommendationsInline(PosterPreviewMixin, StackedInline):
+    model = models.ServiceRecommendations
+    extra = 0
+    max_num = 1
+    exclude = ['treatment_tab']
+    inlines = [RecommendationInline]
+
+
+class FirstVisitCardInline(PosterPreviewMixin, StackedInline):
+    model = models.ServiceFirstVisitCard
+    extra = 0
+    ordering_field = 'position'
+
+
+class FirstVisitInline(PosterPreviewMixin, StackedInline):
+    model = models.ServiceFirstVisit
+    extra = 0
+    max_num = 1
+    inlines = [FirstVisitCardInline]
+
+
+class TreatmentTabsInline(StackedInline):
+    model = models.ServiceTreatmentTabs
+    extra = 0
+    max_num = 1
+    readonly_fields = ['tabs_link']
+
+    @admin.display(description='Вкладки')
+    def tabs_link(self, obj):
+        if not obj or not obj.pk:
+            return 'Сохраните секцию перед добавлением вкладок.'
+        return format_html('<a href="{}?section__id__exact={}">Открыть вкладки</a> · <a href="{}?section={}">Добавить вкладку</a>',
+            reverse('admin:pages_servicetreatmenttab_changelist'), obj.pk,
+            reverse('admin:pages_servicetreatmenttab_add'), obj.pk)
+
+
+class ChipInline(StackedInline):
+    model = models.ServiceChip
+    extra = 0
+    ordering_field = 'position'
+
+
+class HowItWorksInline(StackedInline):
+    model = models.ServiceHowItWorks
+    extra = 0
+    max_num = 1
+    inlines = [ChipInline]
+
+
+class StepInline(PosterPreviewMixin, StackedInline):
+    model = models.ServiceStep
+    extra = 0
+    ordering_field = 'position'
+
+
+class StepsInline(StackedInline):
+    model = models.ServiceSteps
+    extra = 0
+    max_num = 1
+    inlines = [StepInline]
+
+
+class TabRecommendationsInline(RecommendationsInline):
+    fk_name = 'treatment_tab'
+    exclude = ['content']
+
+
+@admin.register(models.ServiceTreatmentTab)
+class ServiceTreatmentTabAdmin(ServiceInfoTabAdmin):
+    inlines = [HowItWorksInline, StepsInline, TabRecommendationsInline]
+
+
+ServicePageContentAdmin.inlines += [HeroInline, ChildIncludesInline, RecommendationsInline, FirstVisitInline, TreatmentTabsInline]

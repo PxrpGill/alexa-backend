@@ -166,6 +166,73 @@ class InfoTabsSchema(TextSchema):
     tabs: list[InfoTabSchema]
 
 
+class HeroSchema(AppointmentSchema):
+    button: ButtonSchema | None = None
+
+
+class ChildCardSchema(AppointmentSchema):
+    card_type: Literal['default', 'vertical-alexik', 'horizontal-alexik']
+
+
+class ChildIncludesSchema(Schema):
+    section_header: TextSchema | None = None
+    cards: list[ChildCardSchema] = []
+
+
+class MockupHeaderSchema(CtaSchema):
+    mockup: PictureFormatSchema | None = None
+
+
+class RecommendationsSchema(Schema):
+    section_header: MockupHeaderSchema | None = None
+    cards: list[TextSchema] = []
+
+
+class FirstVisitCardSchema(AppointmentSchema):
+    overlay: PictureFormatSchema | None = None
+
+
+class FirstVisitSchema(Schema):
+    section_header: MockupHeaderSchema | None = None
+    cards: list[FirstVisitCardSchema] = []
+
+
+class HowItWorksSchema(Schema):
+    section_title: str | None = None
+    description: str | None = None
+    left_label: str | None = None
+    right_label: str | None = None
+    chips: list[str] = []
+
+
+class StepSchema(Schema):
+    title: str | None = None
+    button: ButtonSchema | None = None
+    mockup: PictureFormatSchema | None = None
+
+
+class StepsSchema(Schema):
+    title: str | None = None
+    is_triple_factoids: bool
+    steps: list[StepSchema] = []
+
+
+class TreatmentTabSchema(Schema):
+    key: str
+    label: str
+    icon: str | None = None
+    how_it_works: HowItWorksSchema | None = None
+    steps: StepsSchema | None = None
+    recommendations: RecommendationsSchema | None = None
+
+
+class TreatmentTabsSchema(TextSchema):
+    additional_tabs_title: str | None = None
+    left_mockup: PictureFormatSchema | None = None
+    right_mockup: PictureFormatSchema | None = None
+    tabs: list[TreatmentTabSchema]
+
+
 class ServicePageSchema(Schema):
     schema_version: Literal[1] = 1
     branch: str
@@ -181,6 +248,12 @@ class ServicePageSchema(Schema):
     certificates_section: CertificatesSchema | None = None
     implant_table_section: ImplantsSchema | None = None
     info_tabs_section: InfoTabsSchema | None = None
+
+    hero_section: HeroSchema | None = None
+    child_what_includes_section: ChildIncludesSchema | None = None
+    recommends_for_children_section: RecommendationsSchema | None = None
+    first_visit_section: FirstVisitSchema | None = None
+    treatment_tabs_section: TreatmentTabsSchema | None = None
 
     @model_serializer(mode='wrap')
     def omit_empty(self, handler):

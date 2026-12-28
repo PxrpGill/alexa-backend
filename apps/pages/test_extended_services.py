@@ -117,3 +117,118 @@ class ExtendedServiceTest(TestCase):
         user.is_superuser = False
         user.save()
         self.assertEqual(self.client.get(reverse('admin:pages_serviceinfotab_change', args=[tab.pk])).status_code, 403)
+
+    def test_all_children_publish_http_and_admin(self):
+        user = get_user_model().objects.create_superuser(username='child-editor', password='pass', email='a@example.test')
+        self.client.force_login(user)
+        for (branch, key), definition in SERVICE_PAGES.items():
+            if not key.startswith('pediatric-'):
+                continue
+            with self.subTest(key=key):
+                content = self.make_content(key)
+                content.is_published = True
+                with self.assertRaises(ValidationError):
+                    content.save()
+                content.is_published = False
+                hero = models.ServiceHero.objects.create(content=content, title='Тест', poster=make_test_image(), poster_mobile=make_test_image('mobile.jpg'))
+                includes = models.ServiceChildIncludes.objects.create(content=content)
+                models.ServiceChildCard.objects.create(section=includes, title='Карточка', card_type='vertical-alexik')
+                content.is_published = True
+                content.save()
+                url = f'/api/v1/pages-content/{branch}/{key}'
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()['child_what_includes_section']['cards'][0]['card_type'], 'vertical-alexik')
+                self.assertIn('mobile', response.json()['hero_section']['poster']['original'])
+                hero.is_active = False
+                with self.assertRaises(ValidationError):
+                    hero.save()
+                with self.assertRaises(ValidationError):
+                    hero.delete()
+                response = self.client.get(reverse('admin:pages_servicepagecontent_change', args=[content.pk]))
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual({inline.opts.model.section_key for inline in response.context['inline_admin_formsets']}, set(definition.sections))
+                self.assertNotIn('price', self.client.get(url).content.decode())
+
+    def test_children_tabs_nested_payload_and_isolation(self):
+        content = self.make_content('pediatric-treatment-during-sleep')
+        section = models.ServiceTreatmentTabs.objects.create(content=content, left_mockup=make_test_image('left.jpg'))
+        sedation = models.ServiceTreatmentTab.objects.create(section=section, key='sedation', label='Седация')
+        narkoz = models.ServiceTreatmentTab.objects.create(section=section, key='narkoz', label='Наркоз', position=1)
+        for tab in (sedation, narkoz):
+            how = models.ServiceHowItWorks.objects.create(treatment_tab=tab, title='Как работает', left_label=tab.key)
+            models.ServiceChip.objects.create(section=how, title='Преимущество')
+            models.ServiceChip.objects.create(section=how, title='Скрытое', is_active=False)
+            steps = models.ServiceSteps.objects.create(treatment_tab=tab, title='Этапы', is_triple_factoids=False)
+            models.ServiceStep.objects.create(section=steps, title=tab.key, poster=make_test_image(tab.key + '.jpg'), button_title='Записаться', button_action='appointment')
+        recommendations = models.ServiceRecommendations.objects.create(treatment_tab=narkoz)
+        models.ServiceRecommendation.objects.create(section=recommendations, title='Только наркоз')
+        with self.assertRaises(ValidationError):
+            models.ServiceRecommendations.objects.create(treatment_tab=sedation)
+        with self.assertRaises(ValidationError):
+            models.ServiceTreatmentTab.objects.create(section=section, key='sedaciya', label='Неверный ключ')
+        models.ServiceHero.objects.create(content=content, title='Тест', poster=make_test_image())
+        content.is_published = True
+        content.save()
+        url = '/api/v1/pages-content/landyshevaya/pediatric-treatment-during-sleep'
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        tabs = response.json()['treatment_tabs_section']['tabs']
+        self.assertEqual([tab['key'] for tab in tabs], ['sedation', 'narkoz'])
+        self.assertNotIn('recommendations', tabs[0])
+        self.assertEqual(tabs[1]['recommendations']['cards'][0]['title'], 'Только наркоз')
+        self.assertIs(tabs[0]['steps']['is_triple_factoids'], False)
+        self.assertEqual(tabs[0]['how_it_works']['chips'], ['Преимущество'])
+        self.assertEqual(tabs[0]['steps']['steps'][0]['title'], 'sedation')
+        self.assertIn('original', response.json()['treatment_tabs_section']['left_mockup'])
+        narkoz.is_active = False
+        narkoz.save()
+        self.assertEqual(len(self.client.get(url).json()['treatment_tabs_section']['tabs']), 1)
+
+    def test_pediatric_orthodontics_only_how_it_works(self):
+        content = self.make_content('pediatric-orthodontics')
+        section = models.ServiceTreatmentTabs.objects.create(content=content)
+        for key in ('brackets', 'eliners'):
+            tab = models.ServiceTreatmentTab.objects.create(section=section, key=key, label=key)
+            how = models.ServiceHowItWorks.objects.create(treatment_tab=tab, title=key)
+            models.ServiceChip.objects.create(section=how, title='Текст')
+            with self.assertRaises(ValidationError):
+                models.ServiceSteps.objects.create(treatment_tab=tab, title='Запрещено')
+        models.ServiceHero.objects.create(content=content, title='Тест', poster=make_test_image())
+        content.is_published = True
+        content.save()
+        data = self.client.get('/api/v1/pages-content/landyshevaya/pediatric-orthodontics').json()
+        self.assertEqual([t['key'] for t in data['treatment_tabs_section']['tabs']], ['brackets', 'eliners'])
+
+    def test_consultation_first_visit_overlay_and_recommendations(self):
+        content = self.make_content('pediatric-consultation')
+        recommendations = models.ServiceRecommendations.objects.create(content=content, poster=make_test_image('mockup.jpg'))
+        models.ServiceRecommendation.objects.create(section=recommendations, title='Рекомендация')
+        visit = models.ServiceFirstVisit.objects.create(content=content, title='Первый визит', poster=make_test_image('visit.jpg'))
+        models.ServiceFirstVisitCard.objects.create(section=visit, title='Знакомство', poster=make_test_image('card.jpg'), overlay=make_test_image('overlay.jpg'))
+        models.ServiceHero.objects.create(content=content, title='Тест', poster=make_test_image())
+        content.is_published = True
+        content.save()
+        data = self.client.get('/api/v1/pages-content/landyshevaya/pediatric-consultation').json()
+        self.assertIn('original', data['first_visit_section']['cards'][0]['overlay'])
+        self.assertIn('original', data['recommends_for_children_section']['section_header']['mockup'])
+
+    def test_tab_queries_do_not_grow_with_nested_items(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        content = self.make_content('adult-orthodontics')
+        section = models.ServiceInfoTabs.objects.create(content=content)
+        tab = models.ServiceInfoTab.objects.create(section=section, key='braces', label='Брекеты')
+        sticky = models.ServiceSticky.objects.create(info_tab=tab, title='Показания')
+        models.ServiceStickyCard.objects.create(section=sticky, title='Первая')
+        self.publish(content)
+        url = '/api/v1/pages-content/landyshevaya/adult-orthodontics'
+        with CaptureQueriesContext(connection) as initial:
+            self.client.get(url)
+        tab2 = models.ServiceInfoTab.objects.create(section=section, key='eliners', label='Элайнеры')
+        sticky2 = models.ServiceSticky.objects.create(info_tab=tab2, title='Показания')
+        for i in range(10):
+            models.ServiceStickyCard.objects.create(section=sticky2, title=str(i))
+        with CaptureQueriesContext(connection) as expanded:
+            self.client.get(url)
+        self.assertEqual(len(initial), len(expanded))

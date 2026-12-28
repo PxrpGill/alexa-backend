@@ -183,3 +183,17 @@ SECTION_MODELS = {
     'implant_table_section': page_models.ServiceImplants,
     'info_tabs_section': page_models.ServiceInfoTabs,
 }
+
+TAB_SECTIONS.update({
+    ('pediatric-orthodontics-page', 'brackets'): ('how_it_works',),
+    ('pediatric-orthodontics-page', 'eliners'): ('how_it_works',),
+    ('sleepbased-treatment', 'sedation'): ('how_it_works', 'steps'),
+    ('sleepbased-treatment', 'narkoz'): ('how_it_works', 'steps', 'recommends_for_children_section'),
+})
+SECTION_MODELS.update({
+    'hero_section': page_models.ServiceHero,
+    'child_what_includes_section': page_models.ServiceChildIncludes,
+    'recommends_for_children_section': page_models.ServiceRecommendations,
+    'first_visit_section': page_models.ServiceFirstVisit,
+    'treatment_tabs_section': page_models.ServiceTreatmentTabs,
+})

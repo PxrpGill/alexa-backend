@@ -11,3 +11,9 @@ from .service_adults import (
     ServiceInfoTabs, ServiceInfoTab, ServiceWhatIncludes, ServiceIncludesCard,
     ServiceEliners, ServiceEliner,
 )
+from .service_children import (
+    ServiceHero, ServiceChildIncludes, ServiceChildCard, ServiceRecommendations,
+    ServiceRecommendation, ServiceFirstVisit, ServiceFirstVisitCard,
+    ServiceTreatmentTabs, ServiceTreatmentTab, ServiceHowItWorks,
+    ServiceChip, ServiceSteps, ServiceStep,
+)
