@@ -252,3 +252,31 @@ HTML-контенте: фронтенд вставляет такие строк
 кэширует ошибку), `up -d`, `collectstatic`, перерендер шаблонов nginx + `nginx -s reload`.
 Прод-стек: postgres 16 · redis · gunicorn (gthread, 3×4) · celery worker · nginx + certbot.
 Подробности — `docs/deploy.md`, `docs/docker.md`.
+
+## Service-page content (`apps/pages`)
+
+- `apps/pages/registry.py` maps 15 service API keys to exact `PagesModel.slug`,
+  frontend paths, permitted sections and stable slider/tab keys. `PAGE_META_MODELS`
+  remains importable from `apps.pages.api`; existing main/meta responses are unchanged.
+- `ServicePageContent` owns typed sections via the existing page registry (OneToOne,
+  PROTECT). All 15 services support editing, validation, publication and typed content API.
+  Quadro is required for adults, Hero for children. No pricing data belongs here.
+- `init_service_pages [--dry-run]` creates missing pages/drafts transactionally,
+  without overwriting existing names, SEO, doctors or promotions relations.
+- Publish from the Unfold list action after saving sections: the active first screen
+  requires a title and desktop poster. Models validate safe HTML, button actions,
+  section ownership and slider keys. Avoid queryset.update/bulk_create for content edits:
+  those bypass validation and image processing.
+- ImageVariantsMixin enqueues on transaction.on_commit using the saved database alias;
+  eager tests that need variants must execute captureOnCommitCallbacks. Text-only
+  saves still enqueue (P3 follow-up); recovery remains a save or explicit Celery task.
+- Content API uses Prefetch(to_attr) lists; do not filter/order related managers inside
+  serialization. Contract and editor instructions: `docs/service-pages.md`.
+
+- Service-tab icons use TabIconField (FileField subtype): PNG/WebP only, <=1 MiB,
+  <=1024x1024, single frame, Pillow verification and synchronous pixel re-encoding
+  before public storage. DTO stays an optional URL. Never raw-save these uploads.
+  The dedicated /media/pages/services/icons/ handler hides legacy paths and serves
+  verified normalized bytes; production Nginx must proxy this catalog to Django.
+  Deploy both changes together; audit_service_tab_icons --dry-run is read-only.
+  See docs/service-pages.md for mandatory pre-deploy audit/backup/cache checks.

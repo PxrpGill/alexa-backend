@@ -1,4 +1,7 @@
 import logging
+from functools import partial
+
+from django.db import transaction
 
 from apps.common.tasks import generate_image_variants_task
 
@@ -21,13 +24,18 @@ class ImageVariantsMixin:
             field_file = getattr(self, field_name)
             if not field_file:
                 continue
-            try:
-                generate_image_variants_task.delay(
-                    self._meta.app_label, self.__class__.__name__, self.pk, field_name,
-                )
-            except Exception:
-                logger.exception(
-                    'Не удалось поставить в очередь генерацию вариантов изображения '
-                    '(%s.%s, pk=%s, field=%s)',
-                    self._meta.app_label, self.__class__.__name__, self.pk, field_name,
-                )
+            transaction.on_commit(
+                partial(self._enqueue_image_variants, self._meta.app_label,
+                        self.__class__.__name__, self.pk, field_name),
+                using=self._state.db,
+            )
+
+    @staticmethod
+    def _enqueue_image_variants(app_label, model_name, pk, field_name):
+        try:
+            generate_image_variants_task.delay(app_label, model_name, pk, field_name)
+        except Exception:
+            logger.exception(
+                'Не удалось поставить в очередь генерацию вариантов изображения '
+                '(%s.%s, pk=%s, field=%s)', app_label, model_name, pk, field_name,
+            )

@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "branch": "landyshevaya",
+  "page": "adult-orthodontics",
+  "quadro_section": {
+    "section_header": {
+      "title": "Тестовый заголовок",
+      "poster": {
+        "original": {
+          "src": "/media/pages/services/test_7Bujt7d.jpg"
+        }
+      }
+    },
+    "cards": [
+      {
+        "title": "Тестовая карточка"
+      }
+    ]
+  },
+  "title_sticky_section": {
+    "title": "Тестовый заголовок",
+    "cards": [
+      {
+        "title": "Тестовая карточка",
+        "theme": "white"
+      }
+    ]
+  },
+  "diagnostic_process_section": {
+    "section_header": {
+      "title": "Тестовый заголовок"
+    },
+    "cards": [
+      {
+        "title": "Тестовая карточка"
+      }
+    ]
+  },
+  "title_description_sliders": {
+    "sliders": [
+      {
+        "title": "first",
+        "key": "first",
+        "text_block": {
+          "with_button": false
+        },
+        "posters": [
+          {
+            "original": {
+              "src": "/media/pages/services/test_yXEmh8Y.jpg"
+            }
+          }
+        ]
+      },
+      {
+        "title": "second",
+        "key": "second",
+        "text_block": {
+          "with_button": false
+        },
+        "posters": [
+          {
+            "original": {
+              "src": "/media/pages/services/test_WwxXQXV.jpg"
+            }
+          }
+        ]
+      },
+      {
+        "title": "third",
+        "key": "third",
+        "text_block": {
+          "with_button": false
+        },
+        "posters": [
+          {
+            "original": {
+              "src": "/media/pages/services/test_nguzSeO.jpg"
+            }
+          }
+        ]
+      },
+      {
+        "title": "fourth",
+        "key": "fourth",
+        "text_block": {
+          "with_button": false
+        },
+        "posters": [
+          {
+            "original": {
+              "src": "/media/pages/services/test_Z6H7r8y.jpg"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "before_after_section": {
+    "description_card": {
+      "title": "Тестовый заголовок"
+    },
+    "before_after_card": {
+      "initial_position": 50,
+      "pairs": [
+        {
+          "before_poster": {
+            "original": {
+              "src": "/media/pages/services/before-after/before_VrOhmtE.jpg"
+            }
+          },
+          "after_poster": {
+            "original": {
+              "src": "/media/pages/services/before-after/after_VVKnPfG.jpg"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "doctors_section": {
+    "title": "Тестовый заголовок"
+  },
+  "appointment_section": {
+    "title": "Тестовый заголовок"
+  },
+  "certificates_section": {
+    "section_header": {
+      "title": "Тестовый заголовок"
+    },
+    "certificate_cards": [
+      {
+        "original": {
+          "src": "/media/pages/services/test_bXGQgFT.jpg"
+        }
+      }
+    ]
+  },
+  "info_tabs_section": {
+    "title": "Тестовый заголовок",
+    "tabs": [
+      {
+        "key": "braces",
+        "label": "braces",
+        "sticky_title": {
+          "title": "Показания",
+          "cards": [
+            {
+              "title": "Показание",
+              "theme": "white"
+            }
+          ]
+        }
+      },
+      {
+        "key": "eliners",
+        "label": "eliners",
+        "sticky_title": {
+          "title": "Показания",
+          "cards": [
+            {
+              "title": "Показание",
+              "theme": "white"
+            }
+          ]
+        },
+        "eliners": {
+          "eliners": [
+            {
+              "name": "Элайнер"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

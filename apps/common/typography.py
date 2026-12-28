@@ -195,6 +195,7 @@ def typograph_html(html):
 # Это slug'и, ссылки, пути к файлам, контакты и технические поля-перечисления.
 # Ключи-картинки (photo, banner, ...) отсекают поддерево PictureFormatSchema целиком.
 TYPOGRAPH_SKIP_KEYS = frozenset({
+    'key', 'action', 'theme', 'page', 'href', 'target', 'card_type',
     'meta', 'slug', 'branch', 'url', 'page_url', 'src', 'mobile',
     'icon', 'image', 'photo', 'banner', 'poster', 'previewPoster',
     'original', 'webp', 'avif', 'preview', 'source', 'posterSrc',

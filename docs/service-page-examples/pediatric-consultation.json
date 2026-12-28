@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "branch": "landyshevaya",
+  "page": "pediatric-consultation",
+  "doctors_section": {
+    "title": "Тестовый заголовок"
+  },
+  "appointment_section": {
+    "title": "Тестовый заголовок"
+  },
+  "certificates_section": {
+    "section_header": {
+      "title": "Тестовый заголовок"
+    },
+    "certificate_cards": [
+      {
+        "original": {
+          "src": "/media/pages/services/test_Q3mHmj8.jpg"
+        }
+      }
+    ]
+  },
+  "hero_section": {
+    "title": "Тестовый заголовок",
+    "poster": {
+      "original": {
+        "src": "/media/pages/services/test_Pntkojo.jpg"
+      }
+    }
+  },
+  "child_what_includes_section": {
+    "section_header": {
+      "title": "Тестовый заголовок"
+    },
+    "cards": [
+      {
+        "title": "Тестовая карточка",
+        "card_type": "default"
+      }
+    ]
+  },
+  "recommends_for_children_section": {
+    "section_header": {
+      "title": "Тестовый заголовок"
+    },
+    "cards": [
+      {
+        "title": "Тестовая карточка"
+      }
+    ]
+  },
+  "first_visit_section": {
+    "section_header": {
+      "title": "Тестовый заголовок"
+    },
+    "cards": [
+      {
+        "title": "Тестовая карточка"
+      }
+    ]
+  }
+}

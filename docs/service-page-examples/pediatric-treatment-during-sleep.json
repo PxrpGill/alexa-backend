@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "branch": "landyshevaya",
+  "page": "pediatric-treatment-during-sleep",
+  "before_after_section": {
+    "description_card": {
+      "title": "Тестовый заголовок"
+    },
+    "before_after_card": {
+      "initial_position": 50,
+      "pairs": [
+        {
+          "before_poster": {
+            "original": {
+              "src": "/media/pages/services/before-after/before_rP2eAZY.jpg"
+            }
+          },
+          "after_poster": {
+            "original": {
+              "src": "/media/pages/services/before-after/after_X2mgcm3.jpg"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "doctors_section": {
+    "title": "Тестовый заголовок"
+  },
+  "appointment_section": {
+    "title": "Тестовый заголовок"
+  },
+  "certificates_section": {
+    "section_header": {
+      "title": "Тестовый заголовок"
+    },
+    "certificate_cards": [
+      {
+        "original": {
+          "src": "/media/pages/services/test_YYZAgh9.jpg"
+        }
+      }
+    ]
+  },
+  "hero_section": {
+    "title": "Тестовый заголовок",
+    "poster": {
+      "original": {
+        "src": "/media/pages/services/test_9R1qMnC.jpg"
+      }
+    }
+  },
+  "child_what_includes_section": {
+    "section_header": {
+      "title": "Тестовый заголовок"
+    },
+    "cards": [
+      {
+        "title": "Тестовая карточка",
+        "card_type": "default"
+      }
+    ]
+  },
+  "treatment_tabs_section": {
+    "title": "Тестовый заголовок",
+    "tabs": [
+      {
+        "key": "sedation",
+        "label": "sedation",
+        "how_it_works": {
+          "section_title": "Как работает",
+          "chips": [
+            "Преимущество"
+          ]
+        },
+        "steps": {
+          "title": "Этапы",
+          "is_triple_factoids": false,
+          "steps": [
+            {
+              "title": "Этап"
+            }
+          ]
+        }
+      },
+      {
+        "key": "narkoz",
+        "label": "narkoz",
+        "how_it_works": {
+          "section_title": "Как работает",
+          "chips": [
+            "Преимущество"
+          ]
+        },
+        "steps": {
+          "title": "Этапы",
+          "is_triple_factoids": false,
+          "steps": [
+            {
+              "title": "Этап"
+            }
+          ]
+        },
+        "recommendations": {
+          "section_header": {
+            "title": "Рекомендации"
+          },
+          "cards": [
+            {
+              "title": "Рекомендация"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

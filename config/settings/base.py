@@ -337,6 +337,11 @@ UNFOLD = {
                 "separator": True,
                 "items": [
                     {
+                        "title": "Контент страниц услуг",
+                        "icon": "article",
+                        "link": reverse_lazy("admin:pages_servicepagecontent_changelist"),
+                    },
+                    {
                         "title": "Статьи",
                         "icon": "article",
                         "link": reverse_lazy("admin:blog_blogpost_changelist"),
