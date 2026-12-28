@@ -47,7 +47,7 @@ def published_service_content(branch, page):
 
 
 def button(obj):
-    if not obj.button_title or not obj.button_action:
+    if not has_content(obj.button_title) or not obj.button_action:
         return None
     return {
         'title': obj.button_title, 'action': obj.button_action,

@@ -18,3 +18,13 @@ class BranchTypographyTest(TestCase):
     def test_db_keeps_original_name(self):
         branch = BranchModel.objects.get()
         self.assertEqual(branch.name, 'Алекса "Центр" - на Ленина')
+
+
+class PageIdentityTest(TestCase):
+    def test_unrelated_slug_remains_editable(self):
+        from apps.branch.models import PagesModel
+        page = PagesModel.objects.create(name='Прочая', slug='other')
+        page.slug = 'new-other'
+        page.save()
+        page.refresh_from_db()
+        self.assertEqual(page.slug, 'new-other')

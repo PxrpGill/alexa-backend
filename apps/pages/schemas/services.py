@@ -4,7 +4,18 @@ from ninja import Schema
 from pydantic import model_serializer
 
 from apps.common.schemas.default_schemas import PictureFormatSchema
-from apps.pages.schemas.landyshevaya.landyshevaya_main_page_schemas import _prune_empty
+from apps.common.content import has_content
+
+
+def normalize_content(value):
+    """Нормализация нового DTO; legacy главная не зависит от этого контракта."""
+    if isinstance(value, str):
+        return value if has_content(value) else None
+    if isinstance(value, dict):
+        return {key: cleaned for key, item in value.items() if (cleaned := normalize_content(item)) is not None} or None
+    if isinstance(value, list):
+        return [cleaned for item in value if (cleaned := normalize_content(item)) is not None] or None
+    return value
 
 
 class ButtonSchema(Schema):
@@ -54,7 +65,7 @@ class DiagnosticCardSchema(CtaSchema):
 
 
 class DiagnosticsSchema(Schema):
-    section_header: TextSchema
+    section_header: TextSchema | None = None
     cards: list[DiagnosticCardSchema] = []
 
 
@@ -87,7 +98,7 @@ class BeforeAfterCardSchema(Schema):
 
 
 class BeforeAfterSchema(Schema):
-    description_card: TextSchema
+    description_card: TextSchema | None = None
     before_after_card: BeforeAfterCardSchema
 
 
@@ -109,4 +120,4 @@ class ServicePageSchema(Schema):
 
     @model_serializer(mode='wrap')
     def omit_empty(self, handler):
-        return _prune_empty(handler(self))
+        return normalize_content(handler(self))

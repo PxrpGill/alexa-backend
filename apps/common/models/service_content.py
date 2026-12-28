@@ -8,6 +8,7 @@ from django.db import models
 from django_ckeditor_5.fields import CKEditor5Field
 
 from apps.common.mixins import ImageVariantsMixin
+from apps.common.content import has_content
 
 
 def validate_content_html(value):
@@ -47,9 +48,13 @@ def validate_content_link(value):
         raise ValidationError('Укажите безопасную ссылку без пробелов.')
     if value.startswith('#') or (value.startswith('/') and not value.startswith('//')):
         return
-    if urlsplit(value).scheme not in {'http', 'https', 'tel', 'mailto'}:
+    try:
+        scheme = urlsplit(value).scheme
+    except ValueError as error:
+        raise ValidationError('Некорректная ссылка.') from error
+    if scheme not in {'http', 'https', 'tel', 'mailto'}:
         raise ValidationError('Недопустимый протокол ссылки.')
-    if urlsplit(value).scheme in {'http', 'https'}:
+    if scheme in {'http', 'https'}:
         URLValidator(schemes=['http', 'https'])(value)
 
 
@@ -93,7 +98,7 @@ class ServiceButton(models.Model):
 
     def clean(self):
         super().clean()
-        if bool(self.button_title.strip()) != bool(self.button_action):
+        if has_content(self.button_title) != bool(self.button_action):
             raise ValidationError('У кнопки должны быть текст и действие.')
         if bool(self.button_href) != (self.button_action == self.Action.LINK):
             raise ValidationError({'button_href': 'Ссылка обязательна только для действия «Ссылка».'})

@@ -189,7 +189,7 @@ class ImageVariantsMixinEnqueueTest(TestCase):
         super().tearDownClass()
 
     def test_save_enqueues_task_for_each_nonempty_field(self):
-        with patch('apps.common.mixins.generate_image_variants_task') as mocked_task:
+        with patch('apps.common.mixins.generate_image_variants_task') as mocked_task, self.captureOnCommitCallbacks(execute=True):
             doctor = Doctor.objects.create(
                 full_name='Иванов Иван Иванович',
                 photo=make_test_image(name='photo.jpg'),
@@ -198,7 +198,7 @@ class ImageVariantsMixinEnqueueTest(TestCase):
         mocked_task.delay.assert_called_once_with('doctors', 'Doctor', doctor.pk, 'photo')
 
     def test_save_succeeds_even_if_enqueue_raises(self):
-        with patch('apps.common.mixins.generate_image_variants_task') as mocked_task:
+        with patch('apps.common.mixins.generate_image_variants_task') as mocked_task, self.captureOnCommitCallbacks(execute=True):
             mocked_task.delay.side_effect = Exception('брокер недоступен')
             doctor = Doctor.objects.create(
                 full_name='Петров Пётр Петрович',
@@ -662,3 +662,25 @@ class TypographDataTest(TestCase):
     def test_returns_empty_and_none_unchanged(self):
         self.assertEqual(typograph_data({'title': ''}), {'title': ''})
         self.assertIsNone(typograph_data(None))
+
+
+class ImageCommitTest(TestCase):
+    def test_atomic_commit_rollback_and_stable_arguments(self):
+        from django.db import transaction
+        with patch('apps.common.mixins.generate_image_variants_task.delay') as enqueue:
+            with self.captureOnCommitCallbacks(execute=True):
+                with transaction.atomic():
+                    doctor = Doctor.objects.create(full_name='Тест', photo='test.jpg', photo_mobile='mobile.jpg')
+                    enqueue.assert_not_called()
+            self.assertEqual(enqueue.call_count, 2)
+            enqueue.assert_any_call('doctors', 'Doctor', doctor.pk, 'photo')
+            enqueue.assert_any_call('doctors', 'Doctor', doctor.pk, 'photo_mobile')
+            enqueue.reset_mock()
+            with self.captureOnCommitCallbacks(execute=True):
+                try:
+                    with transaction.atomic():
+                        Doctor.objects.create(full_name='Откат', photo='rollback.jpg')
+                        raise ValueError('rollback')
+                except ValueError:
+                    pass
+            enqueue.assert_not_called()

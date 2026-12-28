@@ -14,6 +14,9 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
+        slugs = {entry.relation_slug for entry in SERVICE_PAGES.values()}
+        if ServicePageContent.objects.exclude(page__slug__in=slugs).exists():
+            raise CommandError('Контент услуги связан с неизвестным slug; устраните конфликт вручную.')
         for route, definition in SERVICE_PAGES.items():
             name = str(PAGE_META_MODELS[route]._meta.verbose_name)
             page = PagesModel.objects.filter(slug=definition.relation_slug).first()

@@ -229,11 +229,19 @@ class ServiceContentTest(TestCase):
         for inline in response.context['inline_admin_formsets']:
             formset_values(inline.formset)
             if inline.opts.model == models.ServiceQuadro:
+                hero_prefix = inline.formset.forms[0].prefix
                 cards = inline.formset.forms[0].nested_formsets[0].formset
                 prefix = cards.prefix
                 data[f'{prefix}-TOTAL_FORMS'] = 1
                 data.update({f'{prefix}-0-title': 'Новая карточка', f'{prefix}-0-position': 0, f'{prefix}-0-is_active': 'on'})
-        response = self.client.post(url, data)
+        data[f'{hero_prefix}-title'] = 'Изменённый первый экран'
+        bad = {**data, f'{hero_prefix}-button_title': 'Ссылка', f'{hero_prefix}-button_action': 'link', f'{hero_prefix}-button_href': 'http://['}
+        response = self.client.post(url, bad)
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(hero.cards.exists())
+        with self.captureOnCommitCallbacks(execute=True) as callbacks:
+            response = self.client.post(url, data)
+        self.assertTrue(callbacks)
         self.assertEqual(response.status_code, 302)
         self.assertEqual(hero.cards.get().title, 'Новая карточка')
         list_url = reverse('admin:pages_servicepagecontent_changelist')
@@ -242,3 +250,71 @@ class ServiceContentTest(TestCase):
         self.content.refresh_from_db()
         self.assertTrue(self.content.is_published)
         self.assertEqual(self.client.get(self.url).status_code, 200)
+
+    def test_sparse_http_matches_openapi_required_properties(self):
+        self.publish()
+        diagnostics = models.ServiceDiagnostics.objects.create(content=self.content)
+        models.ServiceDiagnosticCard.objects.create(section=diagnostics, title='Карточка')
+        pairs = models.ServiceBeforeAfter.objects.create(content=self.content, initial_position=0)
+        models.ServiceBeforeAfterPair.objects.create(section=pairs, before_poster=make_test_image('b.jpg'), after_poster=make_test_image('a.jpg'))
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertNotIn('section_header', data['diagnostic_process_section'])
+        self.assertNotIn('description_card', data['before_after_section'])
+        spec = self.client.get('/api/v1/openapi.json').json()
+        def check(value, schema):
+            if '$ref' in schema:
+                schema = spec['components']['schemas'][schema['$ref'].split('/')[-1]]
+            if 'anyOf' in schema:
+                schema = next(item for item in schema['anyOf'] if item.get('type') != 'null')
+                return check(value, schema)
+            if isinstance(value, dict):
+                self.assertTrue(set(schema.get('required', [])) <= value.keys(), schema)
+                for key, item in value.items():
+                    check(item, schema.get('properties', {}).get(key, {}))
+            elif isinstance(value, list):
+                for item in value:
+                    check(item, schema.get('items', {}))
+        check(data, spec['components']['schemas']['ServicePageSchema'])
+
+    def test_empty_button_and_malformed_links_are_validation_errors(self):
+        from apps.common.models.service_content import validate_content_link, validate_content_html
+        for title in ('', '<p>&nbsp;</p>', '<p><br></p>'):
+            with self.subTest(title=title), self.assertRaises(ValidationError):
+                models.ServiceQuadro.objects.create(content=self.content, button_title=title, button_action='appointment')
+        for value in ('http://[', 'https://[bad', 'javascript:alert(1)', 'data:text/html,x', '//evil.test', '/\\evil.test'):
+            with self.subTest(value=value):
+                with self.assertRaises(ValidationError):
+                    validate_content_link(value)
+                with self.assertRaises(ValidationError):
+                    validate_content_html(f'<a href="{value}">Ссылка</a>')
+        for value in ('https://example.test/a', '/path', '#appointment', 'tel:+79990000000', 'mailto:a@example.test'):
+            validate_content_link(value)
+
+    def test_slug_identity_and_admin_tampering(self):
+        self.publish()
+        from apps.doctors.models import Doctor
+        from apps.promotions.models import Promotion
+        doctor = Doctor.objects.create(full_name='Тест')
+        doctor.pages.add(self.page)
+        # Проверяем сохранность существующей M2M независимо от полей акции.
+        doctor_links = list(Doctor.pages.through.objects.values_list('doctor_id', 'pagesmodel_id'))
+        promotion_links = list(Promotion.pages.through.objects.values_list('promotion_id', 'pagesmodel_id'))
+        self.page.slug = 'changed'
+        with self.assertRaises(ValidationError):
+            self.page.save()
+        self.page.refresh_from_db()
+        self.page.name = 'Новое имя'
+        with self.assertNumQueries(1):
+            self.page.save(update_fields=['name'])
+        user = get_user_model().objects.create_superuser(username='slug-editor', password='pass', email='a@example.test')
+        self.client.force_login(user)
+        url = reverse('admin:branch_pagesmodel_change', args=[self.page.pk])
+        response = self.client.post(url, {'name': 'Ещё имя', 'slug': 'forged', '_save': 'Save'})
+        self.assertEqual(response.status_code, 302)
+        self.page.refresh_from_db()
+        self.assertEqual(self.page.slug, SERVICE_PAGES['landyshevaya', 'adult-therapy'].relation_slug)
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+        self.assertEqual(doctor_links, list(Doctor.pages.through.objects.values_list('doctor_id', 'pagesmodel_id')))
+        self.assertEqual(promotion_links, list(Promotion.pages.through.objects.values_list('promotion_id', 'pagesmodel_id')))

@@ -142,14 +142,15 @@ class BlogPostPictureFormatAPITest(TestCase):
     def setUp(self):
         self.client = Client()
         category = BlogCategory.objects.create(name='Новости', slug='news-pf')
-        self.post = BlogPost.objects.create(
-            title='С картинками', slug='with-images', category=category,
-            description='Анонс', content='<p>Текст</p>',
-            status=BlogPost.Status.PUBLISHED, published_at=timezone.now(),
-            preview_poster=make_test_image(name='preview.jpg'),
-            preview_poster_mobile=make_test_image(name='preview_m.jpg'),
-            poster=make_test_image(name='poster.jpg'),
-        )
+        with self.captureOnCommitCallbacks(execute=True):
+            self.post = BlogPost.objects.create(
+                title='С картинками', slug='with-images', category=category,
+                description='Анонс', content='<p>Текст</p>',
+                status=BlogPost.Status.PUBLISHED, published_at=timezone.now(),
+                preview_poster=make_test_image(name='preview.jpg'),
+                preview_poster_mobile=make_test_image(name='preview_m.jpg'),
+                poster=make_test_image(name='poster.jpg'),
+            )
 
     def test_preview_poster_matches_picture_format_shape(self):
         response = self.client.get('/api/v1/blog/with-images')
