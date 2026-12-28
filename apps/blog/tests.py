@@ -211,6 +211,20 @@ class BlogTypographyTest(TestCase):
 
 
 class BlogCtaTest(TestCase):
+    def test_link_survives_api_rendering(self):
+        category = BlogCategory.objects.create(name='Новости', slug='link-news')
+        content = '<p><a href="https://example.com/appointment?from=blog&amp;type=visit">Записаться</a></p>'
+        post = BlogPost.objects.create(
+            title='Ссылка', slug='link-test', category=category,
+            description='Анонс', content=content,
+            status=BlogPost.Status.PUBLISHED,
+        )
+        response = self.client.get('/api/v1/blog/link-test')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['content'], content)
+        post.refresh_from_db()
+        self.assertEqual(post.content, content)
+
     def test_cta_class_survives_api_rendering(self):
         category = BlogCategory.objects.create(name='Новости', slug='cta-news')
         post = BlogPost.objects.create(

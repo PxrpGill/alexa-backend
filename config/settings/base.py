@@ -223,6 +223,7 @@ CKEDITOR_5_CONFIGS = {
                 "bold",
                 "italic",
                 "underline",
+                "link",
                 "|",
                 "bulletedList",
                 "numberedList",
