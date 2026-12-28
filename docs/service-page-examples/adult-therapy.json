@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "branch": "landyshevaya",
+  "page": "adult-therapy",
+  "quadro_section": {
+    "section_header": {
+      "title": "Тестовый заголовок",
+      "poster": {
+        "original": {
+          "src": "/media/pages/services/test.jpg"
+        }
+      }
+    },
+    "cards": [
+      {
+        "title": "Тестовая карточка"
+      }
+    ]
+  },
+  "title_sticky_section": {
+    "title": "Тестовый заголовок",
+    "cards": [
+      {
+        "title": "Тестовая карточка",
+        "theme": "white"
+      }
+    ]
+  },
+  "diagnostic_process_section": {
+    "section_header": {
+      "title": "Тестовый заголовок"
+    },
+    "cards": [
+      {
+        "title": "Тестовая карточка"
+      }
+    ]
+  },
+  "title_description_sliders": {
+    "sliders": [
+      {
+        "title": "first",
+        "key": "first",
+        "text_block": {
+          "with_button": false
+        },
+        "posters": [
+          {
+            "original": {
+              "src": "/media/pages/services/test_kGvb8Qv.jpg"
+            }
+          }
+        ]
+      },
+      {
+        "title": "second",
+        "key": "second",
+        "text_block": {
+          "with_button": false
+        },
+        "posters": [
+          {
+            "original": {
+              "src": "/media/pages/services/test_6iB0g3r.jpg"
+            }
+          }
+        ]
+      },
+      {
+        "title": "third",
+        "key": "third",
+        "text_block": {
+          "with_button": false
+        },
+        "posters": [
+          {
+            "original": {
+              "src": "/media/pages/services/test_Zuhn7jy.jpg"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "before_after_section": {
+    "description_card": {
+      "title": "Тестовый заголовок"
+    },
+    "before_after_card": {
+      "initial_position": 50,
+      "pairs": [
+        {
+          "before_poster": {
+            "original": {
+              "src": "/media/pages/services/before-after/before.jpg"
+            }
+          },
+          "after_poster": {
+            "original": {
+              "src": "/media/pages/services/before-after/after.jpg"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "doctors_section": {
+    "title": "Тестовый заголовок"
+  },
+  "appointment_section": {
+    "title": "Тестовый заголовок"
+  }
+}

@@ -172,4 +172,4 @@ Merge в `main` запускает [`.github/workflows/deploy.yml`](.github/work
   перед первой задачей.
 - [AGENTS.md](AGENTS.md) — то же короче, для AI-агентов.
 
-Контент услуг: [контракт и заполнение пилота adult-therapy](docs/service-pages.md).
+Контент услуг: [контракт и заполнение всех 15 страниц](docs/service-pages.md).

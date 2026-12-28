@@ -298,7 +298,9 @@ class ServiceContentTest(TestCase):
         from apps.promotions.models import Promotion
         doctor = Doctor.objects.create(full_name='Тест')
         doctor.pages.add(self.page)
-        # Проверяем сохранность существующей M2M независимо от полей акции.
+        from django.utils import timezone
+        promotion = Promotion.objects.create(title='Тест акции', starts_at=timezone.localdate())
+        promotion.pages.add(self.page)
         doctor_links = list(Doctor.pages.through.objects.values_list('doctor_id', 'pagesmodel_id'))
         promotion_links = list(Promotion.pages.through.objects.values_list('promotion_id', 'pagesmodel_id'))
         self.page.slug = 'changed'
@@ -316,5 +318,11 @@ class ServiceContentTest(TestCase):
         self.page.refresh_from_db()
         self.assertEqual(self.page.slug, SERVICE_PAGES['landyshevaya', 'adult-therapy'].relation_slug)
         self.assertEqual(self.client.get(self.url).status_code, 200)
+        call_command('init_service_pages', dry_run=True, stdout=StringIO())
+        call_command('init_service_pages', stdout=StringIO())
+        call_command('init_service_pages', stdout=StringIO())
+        self.assertEqual(models.ServicePageContent.objects.count(), 15)
+        self.content.refresh_from_db()
+        self.assertTrue(self.content.is_published)
         self.assertEqual(doctor_links, list(Doctor.pages.through.objects.values_list('doctor_id', 'pagesmodel_id')))
         self.assertEqual(promotion_links, list(Promotion.pages.through.objects.values_list('promotion_id', 'pagesmodel_id')))

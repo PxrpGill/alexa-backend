@@ -28,3 +28,17 @@ class PageIdentityTest(TestCase):
         page.save()
         page.refresh_from_db()
         self.assertEqual(page.slug, 'new-other')
+
+
+    def test_registered_partial_update_cannot_persist_changed_slug(self):
+        from apps.branch.models import PagesModel
+        from apps.pages.registry import SERVICE_PAGES
+        from django.core.exceptions import ValidationError
+        slug = SERVICE_PAGES['landyshevaya', 'adult-therapy'].relation_slug
+        page = PagesModel.objects.create(name='Терапия', slug=slug)
+        page.slug = 'forged'
+        page.name = 'Новое имя'
+        page.save(update_fields=['name'])
+        self.assertEqual(PagesModel.objects.get(pk=page.pk).slug, slug)
+        with self.assertRaises(ValidationError):
+            page.save(update_fields=['slug'])
