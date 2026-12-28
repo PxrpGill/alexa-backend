@@ -1,7 +1,11 @@
+from apps.common.models.seo import SeoModel
+from apps.common.mixins import ImageVariantsMixin
 from apps.common.models import SingletonModel
 
 
-class VolkovaMainPageModel(SingletonModel):
+class VolkovaMainPageModel(ImageVariantsMixin, SingletonModel, SeoModel):
+    IMAGE_VARIANT_FIELDS = ["og_image"]
+
     """Главная страница филиала Волкова (ровно одна запись)"""
 
     class Meta(SingletonModel.Meta):

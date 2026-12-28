@@ -1,3 +1,4 @@
+from apps.common.seo import MetaResponseSchema, build_meta
 from ninja import Router
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404
@@ -48,3 +49,8 @@ def list_posts(
 def get_post(request, slug: str):
     """Статья блога по slug. 404 если не опубликована."""
     return get_object_or_404(BlogPost, slug=slug, status=BlogPost.Status.PUBLISHED)
+
+
+@router.get("/{slug}/meta", response=MetaResponseSchema)
+def get_post_meta(request, slug: str):
+    return build_meta(get_object_or_404(BlogPost, slug=slug, status=BlogPost.Status.PUBLISHED))

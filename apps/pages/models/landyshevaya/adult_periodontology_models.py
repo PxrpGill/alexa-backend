@@ -1,7 +1,11 @@
+from apps.common.models.seo import SeoModel
+from apps.common.mixins import ImageVariantsMixin
 from apps.common.models import SingletonModel
 
 
-class LandyshevayaAdultPeriodontologyModel(SingletonModel):
+class LandyshevayaAdultPeriodontologyModel(ImageVariantsMixin, SingletonModel, SeoModel):
+    IMAGE_VARIANT_FIELDS = ["og_image"]
+
     """Взрослая пародонтология филиала Ландышевая"""
 
     class Meta(SingletonModel.Meta):

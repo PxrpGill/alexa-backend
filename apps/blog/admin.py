@@ -1,3 +1,4 @@
+from apps.common.seo import SEO_FIELDSET
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 from .models import BlogCategory, BlogPost
@@ -27,5 +28,6 @@ class BlogPostAdmin(ModelAdmin):
                 'description', 'content',
             ),
         }),
+        SEO_FIELDSET,
         ('Даты', {'fields': ('published_at', 'created_at')}),
     )
